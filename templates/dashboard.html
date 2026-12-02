@@ -1,0 +1,2473 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<title>AMFA Shield | Security Dashboard</title>
+
+<style>
+:root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #2563eb;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --sidebar: #0f172a;
+    --green: #16a34a;
+    --red: #dc2626;
+    --yellow: #d97706;
+    --radius: 14px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 255px;
+    flex-shrink: 0;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 200;
+    background: var(--sidebar);
+    color: white;
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.brand {
+    font-size: 23px;
+    font-weight: 800;
+    padding: 0 12px 28px;
+    letter-spacing: -.7px;
+}
+
+.brand span {
+    color: #60a5fa;
+}
+
+.nav-label {
+    color: #94a3b8;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    padding: 14px 12px 10px;
+}
+
+.nav-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 13px;
+    margin-bottom: 5px;
+    border: 0;
+    border-radius: 9px;
+    color: #cbd5e1;
+    background: transparent;
+    text-decoration: none;
+    text-align: left;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #1e40af;
+    color: white;
+}
+
+.nav-link .icon {
+    width: 23px;
+    text-align: center;
+    font-size: 17px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid #334155;
+    padding-top: 18px;
+}
+
+.sidebar-user {
+    padding: 15px 12px;
+    color: #cbd5e1;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.sidebar-user small {
+    display: block;
+    margin-top: 5px;
+    color: #94a3b8;
+}
+
+/* Main layout */
+
+.main {
+    margin-left: 255px;
+    flex: 1;
+    min-width: 0;
+    padding: 28px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.topbar h1 {
+    font-size: 26px;
+    margin-bottom: 7px;
+}
+
+.topbar p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #1d4ed8;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.btn {
+    border: 1px solid var(--border);
+    background: white;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text);
+    transition: .2s;
+}
+
+.btn:hover {
+    background: #eff6ff;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+}
+
+.menu-btn {
+    display: none;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 20px;
+}
+
+.demo-notice {
+    padding: 12px 15px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #1e40af;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+/* Pages and cards */
+
+.page {
+    display: none;
+    animation: fadeIn .2s ease;
+}
+
+.page.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 2px 5px rgba(15,23,42,.025);
+    min-width: 0;
+}
+
+.stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.stat-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.blue { background: #dbeafe; color: #1d4ed8; }
+.green { background: #dcfce7; color: #15803d; }
+.red { background: #fee2e2; color: #b91c1c; }
+.orange { background: #fef3c7; color: #b45309; }
+.purple { background: #ede9fe; color: #6d28d9; }
+
+.stat-value {
+    font-size: 29px;
+    font-weight: 800;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+}
+
+.stat-note {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.card-header h2 {
+    font-size: 16px;
+}
+
+.card-header p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+}
+
+/* Chart */
+
+.chart {
+    height: 190px;
+    display: flex;
+    align-items: end;
+    gap: 10px;
+    padding: 12px 0 0;
+    border-bottom: 1px solid var(--border);
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 45px,
+        #e2e8f0 46px
+    );
+}
+
+.chart-group {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: 4px;
+}
+
+.bar {
+    width: 35%;
+    max-width: 25px;
+    min-height: 3px;
+    border-radius: 4px 4px 0 0;
+}
+
+.bar.success { background: #3b82f6; }
+.bar.failed { background: #f87171; }
+
+.chart-labels {
+    display: flex;
+    justify-content: space-around;
+    padding-top: 10px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.legend {
+    display: flex;
+    gap: 13px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    margin-right: 5px;
+}
+
+/* Risk indicators */
+
+.risk-item {
+    margin-bottom: 22px;
+}
+
+.risk-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+    font-size: 12px;
+}
+
+.risk-info strong {
+    font-size: 13px;
+}
+
+.progress {
+    height: 8px;
+    border-radius: 10px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width .3s;
+}
+
+.low-bar { background: #22c55e; }
+.medium-bar { background: #f59e0b; }
+.high-bar { background: #ef4444; }
+
+.risk-summary {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px;
+    margin-top: 8px;
+}
+
+.risk-summary h3 {
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.risk-summary p {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+/* Tables */
+
+.table-card {
+    margin-bottom: 22px;
+}
+
+.table-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.table-controls input,
+.table-controls select {
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: white;
+    font-size: 12px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    background: #f8fafc;
+    padding: 13px 14px;
+}
+
+td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.badge.low, .badge.success, .badge.active {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.badge.medium, .badge.pending {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+.badge.high, .badge.blocked, .badge.critical {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.badge.info {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.action-btn {
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.action-btn:hover {
+    text-decoration: underline;
+}
+
+.empty-state {
+    display: none;
+    padding: 25px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Settings and scenario content */
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.setting-item h3 {
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.setting-item p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.toggle {
+    width: 42px;
+    height: 23px;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: #cbd5e1;
+    transition: .2s;
+    cursor: pointer;
+}
+
+.slider::before {
+    content: "";
+    position: absolute;
+    width: 17px;
+    height: 17px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: .2s;
+}
+
+.toggle input:checked + .slider {
+    background: var(--primary);
+}
+
+.toggle input:checked + .slider::before {
+    transform: translateX(19px);
+}
+
+.quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.quick-card {
+    border: 1px solid var(--border);
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+}
+
+.quick-card .quick-icon {
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.quick-card h3 {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.quick-card p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 13px;
+}
+
+.quick-card button {
+    font-size: 12px;
+}
+
+.section-note {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.footer {
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+    padding: 22px 0 5px;
+}
+
+/* Preloader */
+
+.preloader {
+    position: fixed;
+    inset: 0;
+    background: #0f172a;
+    color: white;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 17px;
+    transition: opacity .25s, visibility .25s;
+}
+
+.preloader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.loader-logo {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.loader-logo span {
+    color: #60a5fa;
+}
+
+.loader-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #334155;
+    border-top-color: #60a5fa;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+
+.loader-status {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.loader-detail {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.loader-track {
+    width: min(260px, 75vw);
+    height: 5px;
+    background: #334155;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.loader-progress {
+    width: 0;
+    height: 100%;
+    background: #60a5fa;
+    transition: width .2s;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Toast and mobile overlay */
+
+.toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1200;
+    display: none;
+    max-width: min(400px, calc(100vw - 32px));
+    background: #0f172a;
+    color: white;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    box-shadow: 0 10px 30px #0002;
+}
+
+.toast.show {
+    display: block;
+}
+
+.overlay {
+    display: none;
+}
+
+/* Responsive */
+
+@media (max-width: 1200px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 800px) {
+    .sidebar {
+        left: -270px;
+        transition: left .25s;
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+
+    .overlay.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 150;
+        background: #0f172a88;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 20px 15px;
+        width: 100%;
+    }
+
+    .menu-btn {
+        display: inline-block;
+    }
+
+    .topbar h1 {
+        font-size: 21px;
+    }
+
+    .top-actions .refresh-text {
+        display: none;
+    }
+
+    .quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .table-controls {
+        width: 100%;
+    }
+
+    .table-controls input,
+    .table-controls select {
+        flex: 1 1 130px;
+    }
+}
+
+@media (max-width: 460px) {
+    .stats-grid,
+    .quick-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .topbar p {
+        font-size: 12px;
+    }
+
+    .top-actions {
+        gap: 6px;
+    }
+
+    .avatar {
+        width: 35px;
+        height: 35px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .stat-value {
+        font-size: 26px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Initial page loader -->
+<div class="preloader" id="preloader" role="status" aria-live="polite">
+    <div class="loader-logo">AMFA <span>Shield</span></div>
+    <div class="loader-spinner"></div>
+    <p class="loader-status" id="loaderStatus">Loading security dashboard...</p>
+    <p class="loader-detail" id="loaderDetail">Preparing your workspace</p>
+    <div class="loader-track">
+        <div class="loader-progress" id="loaderProgress"></div>
+    </div>
+</div>
+
+<div class="app">
+
+    <!-- Sidebar navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">AMFA<span> Shield</span></div>
+
+        <div class="nav-label">Overview</div>
+
+        <button class="nav-link active" data-page="overview">
+            <span class="icon">▦</span> Security Overview
+        </button>
+
+        <div class="nav-label">Use-case dashboards</div>
+
+        <button class="nav-link" data-page="hospital">
+            <span class="icon">✚</span> Hospital Security
+        </button>
+
+        <button class="nav-link" data-page="corporate">
+            <span class="icon">▤</span> Corporate Security
+        </button>
+
+        <button class="nav-link" data-page="finance">
+            <span class="icon">◈</span> Finance Security
+        </button>
+
+        <button class="nav-link" data-page="banking">
+            <span class="icon">▣</span> Banking Security
+        </button>
+
+        <div class="nav-label">Management</div>
+
+        <button class="nav-link" data-page="activity">
+            <span class="icon">◷</span> Login Activity
+        </button>
+
+        <button class="nav-link" data-page="settings">
+            <span class="icon">⚙</span> Security Settings
+        </button>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+                <strong id="sidebarUser">Authenticated user</strong>
+                <small>Adaptive MFA Lab</small>
+            </div>
+
+            <button class="nav-link" id="logoutBtn">
+                <span class="icon">⇥</span> Logout
+            </button>
+        </div>
+    </aside>
+
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main workspace -->
+    <main class="main">
+
+        <header class="topbar">
+            <div class="heading">
+                <button class="menu-btn" id="menuBtn"
+                        aria-label="Open navigation">☰</button>
+
+                <div>
+                    <h1 id="pageTitle">Security Overview</h1>
+                    <p id="pageDescription">
+                        Monitor adaptive authentication and security risks.
+                    </p>
+                </div>
+            </div>
+
+            <div class="top-actions">
+                <button class="btn" id="refreshBtn">
+                    ↻ <span class="refresh-text">Refresh</span>
+                </button>
+                <div class="avatar" id="avatar" title="Authenticated user">U</div>
+            </div>
+        </header>
+
+        <div class="demo-notice">
+            <strong>Demonstration environment:</strong>
+            all scenario metrics and records are sample data. Dashboard navigation
+            works locally; live authentication records and policy enforcement
+            require backend integration.
+        </div>
+
+        <!-- ===================================================
+             PAGE 1: GENERAL SECURITY OVERVIEW
+        ==================================================== -->
+        <section class="page active" id="page-overview">
+
+            <div class="stats-grid">
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Login Attempts</span>
+                        <div class="stat-icon blue">⇄</div>
+                    </div>
+                    <div class="stat-value" id="totalLogins">1,284</div>
+                    <div class="stat-note">Sample authentication events</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Successful Logins</span>
+                        <div class="stat-icon green">✓</div>
+                    </div>
+                    <div class="stat-value" id="successfulLogins">1,176</div>
+                    <div class="stat-note">Access granted in sample data</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Suspicious Attempts</span>
+                        <div class="stat-icon orange">⚠</div>
+                    </div>
+                    <div class="stat-value" id="suspiciousLogins">76</div>
+                    <div class="stat-note">Additional verification indicated</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Blocked Attempts</span>
+                        <div class="stat-icon red">⊘</div>
+                    </div>
+                    <div class="stat-value" id="blockedLogins">32</div>
+                    <div class="stat-note">Sample denied access events</div>
+                </div>
+            </div>
+
+            <div class="quick-grid">
+                <div class="quick-card">
+                    <div class="quick-icon">✚</div>
+                    <h3>Hospital Security</h3>
+                    <p>Monitor staff access to patient records and clinical systems.</p>
+                    <button class="btn btn-primary" data-go="hospital">
+                        Open hospital dashboard
+                    </button>
+                </div>
+
+                <div class="quick-card">
+                    <div class="quick-icon">▤</div>
+                    <h3>Corporate Security</h3>
+                    <p>Review employee sign-ins, devices, and company systems.</p>
+                    <button class="btn btn-primary" data-go="corporate">
+                        Open corporate dashboard
+                    </button>
+                </div>
+
+                <div class="quick-card">
+                    <div class="quick-icon">◈</div>
+                    <h3>Finance Security</h3>
+                    <p>Review finance-system access and sensitive operations.</p>
+                    <button class="btn btn-primary" data-go="finance">
+                        Open finance dashboard
+                    </button>
+                </div>
+
+                <div class="quick-card">
+                    <div class="quick-icon">▣</div>
+                    <h3>Banking Security</h3>
+                    <p>Review customer authentication and high-risk access events.</p>
+                    <button class="btn btn-primary" data-go="banking">
+                        Open banking dashboard
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Authentication Activity</h2>
+                            <p>Illustrative successful and failed logins over seven days</p>
+                        </div>
+                        <div class="legend">
+                            <span><i class="dot" style="background:#3b82f6"></i>Success</span>
+                            <span><i class="dot" style="background:#f87171"></i>Failed</span>
+                        </div>
+                    </div>
+                    <div class="chart" id="chart"></div>
+                    <div class="chart-labels" id="chartLabels"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Risk Distribution</h2>
+                            <p>Illustrative distribution of assessed risk</p>
+                        </div>
+                    </div>
+
+                    <div class="risk-item">
+                        <div class="risk-info">
+                            <span>Low risk</span><strong>72%</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar low-bar" style="width:72%"></div>
+                        </div>
+                    </div>
+
+                    <div class="risk-item">
+                        <div class="risk-info">
+                            <span>Medium risk</span><strong>20%</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar medium-bar" style="width:20%"></div>
+                        </div>
+                    </div>
+
+                    <div class="risk-item">
+                        <div class="risk-info">
+                            <span>High risk</span><strong>8%</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar high-bar" style="width:8%"></div>
+                        </div>
+                    </div>
+
+                    <div class="risk-summary">
+                        <h3>🛡 Adaptive MFA</h3>
+                        <p>
+                            The intended system evaluates behavioural signals
+                            and contextual risk to decide when additional
+                            authentication should be required.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card table-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Recent Authentication Events</h2>
+                        <p>Sample events from the demonstration environment</p>
+                    </div>
+                    <button class="btn" data-go="activity">View all activity</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Environment</th>
+                                <th>Risk</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overviewEvents"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================
+             PAGE 2: HOSPITAL
+        ==================================================== -->
+        <section class="page" id="page-hospital">
+            <div class="stats-grid">
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Staff Accounts</span>
+                        <div class="stat-icon blue">♙</div>
+                    </div>
+                    <div class="stat-value">248</div>
+                    <div class="stat-note">Illustrative registered staff</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Patient Record Sessions</span>
+                        <div class="stat-icon green">✚</div>
+                    </div>
+                    <div class="stat-value">96</div>
+                    <div class="stat-note">Sample access sessions today</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Sensitive Access Alerts</span>
+                        <div class="stat-icon orange">⚠</div>
+                    </div>
+                    <div class="stat-value">7</div>
+                    <div class="stat-note">Illustrative alerts for review</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">High-Risk Sessions</span>
+                        <div class="stat-icon red">⊘</div>
+                    </div>
+                    <div class="stat-value">3</div>
+                    <div class="stat-note">Sample elevated-risk sessions</div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Clinical Access Monitoring</h2>
+                            <p>Example authentication events in a hospital environment</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Staff Role</th>
+                                    <th>System</th>
+                                    <th>Risk</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Clinician</td>
+                                    <td>Patient records</td>
+                                    <td><span class="badge low">Low</span></td>
+                                    <td><span class="badge success">Granted</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Nurse</td>
+                                    <td>Clinical portal</td>
+                                    <td><span class="badge medium">Medium</span></td>
+                                    <td><span class="badge pending">OTP required</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Administrator</td>
+                                    <td>Records export</td>
+                                    <td><span class="badge high">High</span></td>
+                                    <td><span class="badge blocked">Review</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Pharmacist</td>
+                                    <td>Pharmacy system</td>
+                                    <td><span class="badge low">Low</span></td>
+                                    <td><span class="badge success">Granted</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Hospital Security Priorities</h2>
+                            <p>Illustrative controls for protecting clinical systems</p>
+                        </div>
+                    </div>
+
+                    <div class="risk-summary">
+                        <h3>Patient confidentiality</h3>
+                        <p>Monitor unusual access to sensitive records and restrict access by role.</p>
+                    </div>
+                    <div class="risk-summary">
+                        <h3>Staff authentication</h3>
+                        <p>Request additional verification for unfamiliar devices or unusual behaviour.</p>
+                    </div>
+                    <div class="risk-summary">
+                        <h3>Audit trail</h3>
+                        <p>Record authentication decisions for authorised security reviews.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Example Hospital Access Policy</h2>
+                        <p>These controls illustrate possible policy options; they are not connected to a hospital system.</p>
+                    </div>
+                </div>
+                <div class="settings-grid">
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Additional verification</h3>
+                            <p>Require another factor for elevated-risk access.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Unusual access alerts</h3>
+                            <p>Flag access patterns that need investigation.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Record access auditing</h3>
+                            <p>Illustrate audit monitoring for sensitive records.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================
+             PAGE 3: CORPORATE
+        ==================================================== -->
+        <section class="page" id="page-corporate">
+            <div class="stats-grid">
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Employee Accounts</span>
+                        <div class="stat-icon blue">♙</div>
+                    </div>
+                    <div class="stat-value">520</div>
+                    <div class="stat-note">Illustrative employee directory</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Active Sessions</span>
+                        <div class="stat-icon green">✓</div>
+                    </div>
+                    <div class="stat-value">184</div>
+                    <div class="stat-note">Sample active sessions</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Unfamiliar Devices</span>
+                        <div class="stat-icon orange">⌘</div>
+                    </div>
+                    <div class="stat-value">12</div>
+                    <div class="stat-note">Illustrative device alerts</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Restricted Sessions</span>
+                        <div class="stat-icon red">⊘</div>
+                    </div>
+                    <div class="stat-value">5</div>
+                    <div class="stat-note">Sample restricted access</div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Corporate System Access</h2>
+                            <p>Example employee authentication and access decisions</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Resource</th>
+                                    <th>Risk</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Human Resources</td>
+                                    <td>HR portal</td>
+                                    <td><span class="badge low">Low</span></td>
+                                    <td><span class="badge success">Granted</span></td>
+                                </tr>
+                                <tr>
+                                    <td>IT</td>
+                                    <td>Admin console</td>
+                                    <td><span class="badge high">High</span></td>
+                                    <td><span class="badge pending">Verification</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Finance</td>
+                                    <td>Shared drive</td>
+                                    <td><span class="badge medium">Medium</span></td>
+                                    <td><span class="badge pending">OTP required</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Operations</td>
+                                    <td>Company portal</td>
+                                    <td><span class="badge low">Low</span></td>
+                                    <td><span class="badge success">Granted</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Corporate Risk Overview</h2>
+                            <p>Sample indicators for an organisation</p>
+                        </div>
+                    </div>
+
+                    <div class="risk-item">
+                        <div class="risk-info"><span>Known devices</span><strong>86%</strong></div>
+                        <div class="progress"><div class="progress-bar low-bar" style="width:86%"></div></div>
+                    </div>
+                    <div class="risk-item">
+                        <div class="risk-info"><span>Additional verification</span><strong>11%</strong></div>
+                        <div class="progress"><div class="progress-bar medium-bar" style="width:11%"></div></div>
+                    </div>
+                    <div class="risk-item">
+                        <div class="risk-info"><span>High-risk alerts</span><strong>3%</strong></div>
+                        <div class="progress"><div class="progress-bar high-bar" style="width:3%"></div></div>
+                    </div>
+
+                    <div class="risk-summary">
+                        <h3>Corporate recommendation</h3>
+                        <p>Combine least-privilege access, device awareness, session monitoring, and risk-based verification.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-grid">
+                <div class="quick-card">
+                    <div class="quick-icon">♙</div>
+                    <h3>Employee access</h3>
+                    <p>Review authentication policies for employees and contractors.</p>
+                    <button class="btn" data-go="settings">Review settings</button>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-icon">⌘</div>
+                    <h3>Device monitoring</h3>
+                    <p>Identify unfamiliar devices and unusual login contexts.</p>
+                    <button class="btn" data-go="activity">Review activity</button>
+                </div>
+                <div class="quick-card">
+                    <div class="quick-icon">▤</div>
+                    <h3>Audit review</h3>
+                    <p>Explore authentication decisions and export sample records.</p>
+                    <button class="btn" data-go="activity">Open audit log</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================
+             PAGE 4: FINANCE
+        ==================================================== -->
+        <section class="page" id="page-finance">
+            <div class="stats-grid">
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Finance Users</span>
+                        <div class="stat-icon blue">♙</div>
+                    </div>
+                    <div class="stat-value">84</div>
+                    <div class="stat-note">Illustrative authorised users</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">System Sessions</span>
+                        <div class="stat-icon green">✓</div>
+                    </div>
+                    <div class="stat-value">46</div>
+                    <div class="stat-note">Sample active sessions</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Sensitive Operations</span>
+                        <div class="stat-icon orange">↗</div>
+                    </div>
+                    <div class="stat-value">9</div>
+                    <div class="stat-note">Illustrative operations requiring review</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">High-Risk Alerts</span>
+                        <div class="stat-icon red">⚠</div>
+                    </div>
+                    <div class="stat-value">4</div>
+                    <div class="stat-note">Sample alerts awaiting review</div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Finance System Activity</h2>
+                            <p>Illustrative access to finance and accounting systems</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>System</th>
+                                    <th>Operation</th>
+                                    <th>Risk</th>
+                                    <th>Decision</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Accounting</td>
+                                    <td>View reports</td>
+                                    <td><span class="badge low">Low</span></td>
+                                    <td><span class="badge success">Granted</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Payroll</td>
+                                    <td>Export data</td>
+                                    <td><span class="badge medium">Medium</span></td>
+                                    <td><span class="badge pending">Verify</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Finance admin</td>
+                                    <td>Change permissions</td>
+                                    <td><span class="badge high">High</span></td>
+                                    <td><span class="badge blocked">Review</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Budget system</td>
+                                    <td>View budget</td>
+                                    <td><span class="badge low">Low</span></td>
+                                    <td><span class="badge success">Granted</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Financial Access Controls</h2>
+                            <p>Example security priorities</p>
+                        </div>
+                    </div>
+                    <div class="risk-summary">
+                        <h3>Privileged operations</h3>
+                        <p>Require stronger verification for administrative and high-impact actions.</p>
+                    </div>
+                    <div class="risk-summary">
+                        <h3>Unusual access</h3>
+                        <p>Flag unfamiliar devices, unusual login times, and anomalous behaviour.</p>
+                    </div>
+                    <div class="risk-summary">
+                        <h3>Review and audit</h3>
+                        <p>Retain suitable event records for authorised investigations.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Finance Access Policy</h2>
+                        <p>Local demonstration switches; no real transactions are performed.</p>
+                    </div>
+                </div>
+                <div class="settings-grid">
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Protect privileged access</h3>
+                            <p>Illustrate extra checks for administrative actions.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Monitor unusual behaviour</h3>
+                            <p>Flag suspicious authentication patterns.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Require additional verification</h3>
+                            <p>Illustrate stronger authentication for elevated risk.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================
+             PAGE 5: BANKING
+        ==================================================== -->
+        <section class="page" id="page-banking">
+            <div class="stats-grid">
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Customer Profiles</span>
+                        <div class="stat-icon blue">♙</div>
+                    </div>
+                    <div class="stat-value">8,420</div>
+                    <div class="stat-note">Illustrative customer accounts</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Authentication Sessions</span>
+                        <div class="stat-icon green">✓</div>
+                    </div>
+                    <div class="stat-value">2,186</div>
+                    <div class="stat-note">Sample sessions today</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">OTP Challenges</span>
+                        <div class="stat-icon orange">⌑</div>
+                    </div>
+                    <div class="stat-value">143</div>
+                    <div class="stat-note">Illustrative step-up verification</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Suspicious Sessions</span>
+                        <div class="stat-icon red">⚠</div>
+                    </div>
+                    <div class="stat-value">21</div>
+                    <div class="stat-note">Sample sessions for investigation</div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Customer Authentication Monitor</h2>
+                            <p>Sample banking access decisions, not actual banking data</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Channel</th>
+                                    <th>Context</th>
+                                    <th>Risk</th>
+                                    <th>Decision</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Mobile banking</td>
+                                    <td>Known device</td>
+                                    <td><span class="badge low">Low</span></td>
+                                    <td><span class="badge success">Granted</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Internet banking</td>
+                                    <td>New device</td>
+                                    <td><span class="badge medium">Medium</span></td>
+                                    <td><span class="badge pending">OTP required</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Mobile banking</td>
+                                    <td>Unusual behaviour</td>
+                                    <td><span class="badge high">High</span></td>
+                                    <td><span class="badge blocked">Review</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Customer portal</td>
+                                    <td>Normal pattern</td>
+                                    <td><span class="badge low">Low</span></td>
+                                    <td><span class="badge success">Granted</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Adaptive Authentication</h2>
+                            <p>Illustrative response to risk</p>
+                        </div>
+                    </div>
+
+                    <div class="risk-summary">
+                        <h3><span class="badge low">LOW</span> Normal access</h3>
+                        <p>Allow access after normal authentication when policy conditions are satisfied.</p>
+                    </div>
+                    <div class="risk-summary">
+                        <h3><span class="badge medium">MEDIUM</span> Extra verification</h3>
+                        <p>Request an additional factor, such as an email OTP, where appropriate.</p>
+                    </div>
+                    <div class="risk-summary">
+                        <h3><span class="badge high">HIGH</span> Elevated risk</h3>
+                        <p>Apply the configured challenge, restriction, or review policy.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Banking Security Controls</h2>
+                        <p>Sample interface settings, not connected to a real bank.</p>
+                    </div>
+                </div>
+                <div class="settings-grid">
+                    <div class="card setting-item">
+                        <div>
+                            <h3>New-device verification</h3>
+                            <p>Illustrate extra verification for unfamiliar devices.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Behavioural risk checks</h3>
+                            <p>Illustrate behavioural anomaly detection.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="card setting-item">
+                        <div>
+                            <h3>High-risk restrictions</h3>
+                            <p>Illustrate policy-driven restrictions on risky access.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================
+             PAGE 6: LOGIN ACTIVITY
+        ==================================================== -->
+        <section class="page" id="page-activity">
+            <div class="card table-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Authentication Audit Log</h2>
+                        <p>Search, filter, inspect, and export the sample records.</p>
+                    </div>
+                    <div class="table-controls">
+                        <input type="search" id="searchInput"
+                               placeholder="Search user, device or environment"
+                               aria-label="Search events">
+                        <select id="riskFilter" aria-label="Filter by risk">
+                            <option value="all">All risk levels</option>
+                            <option value="low">Low risk</option>
+                            <option value="medium">Medium risk</option>
+                            <option value="high">High risk</option>
+                        </select>
+                        <button class="btn" id="exportBtn">Export CSV</button>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Environment</th>
+                                <th>Device</th>
+                                <th>Time</th>
+                                <th>Risk</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activityTable"></tbody>
+                    </table>
+                </div>
+                <p class="empty-state" id="emptyState">No matching events found.</p>
+            </div>
+        </section>
+
+        <!-- ===================================================
+             PAGE 7: SETTINGS
+        ==================================================== -->
+        <section class="page" id="page-settings">
+            <div class="card table-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Security Settings</h2>
+                        <p>Toggle sample interface preferences for this browser session.</p>
+                    </div>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Multi-Factor Authentication</h3>
+                            <p>Illustrate additional verification when required.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked id="mfaToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Behavioural Monitoring</h3>
+                            <p>Illustrate behavioural signal monitoring.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked id="behaviourToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="card setting-item">
+                        <div>
+                            <h3>High-Risk Restrictions</h3>
+                            <p>Illustrate restrictions for elevated-risk sessions.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked id="blockToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="saveSettingsBtn">
+                    Save demonstration settings
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>About the AMFA Shield prototype</h2>
+                        <p>Adaptive Multi-Factor Authentication Lab</p>
+                    </div>
+                </div>
+                <p class="section-note">
+                    This interface demonstrates how a behavioural analytics
+                    and anomaly-detection system could present authentication
+                    decisions to security operators. The dashboard's scenario
+                    metrics, policy switches, and sample events are not
+                    authoritative security records. Connect the interface to
+                    protected Flask APIs before using it for actual access
+                    management.
+                </p>
+            </div>
+        </section>
+
+        <footer class="footer">
+            AMFA Shield · Adaptive Authentication & Security Monitoring
+        </footer>
+    </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   SAMPLE DATA
+   Replace this data with authenticated backend API results
+   when integrating the dashboard with SQLite and Flask.
+========================================================= */
+
+const weeklyActivity = [
+    { day: "Mon", success: 75, failed: 15 },
+    { day: "Tue", success: 90, failed: 22 },
+    { day: "Wed", success: 65, failed: 18 },
+    { day: "Thu", success: 110, failed: 28 },
+    { day: "Fri", success: 95, failed: 20 },
+    { day: "Sat", success: 80, failed: 12 },
+    { day: "Sun", success: 105, failed: 25 }
+];
+
+const events = [
+    {
+        id: 1,
+        name: "Alex Morgan",
+        email: "alex@example.com",
+        environment: "Corporate",
+        device: "Windows · Chrome",
+        time: "2026-10-14T10:42:00",
+        risk: "low",
+        status: "SUCCESS"
+    },
+    {
+        id: 2,
+        name: "Sample Clinician",
+        email: "clinician@example.com",
+        environment: "Hospital",
+        device: "Windows · Edge",
+        time: "2026-10-14T10:30:00",
+        risk: "medium",
+        status: "OTP_REQUIRED"
+    },
+    {
+        id: 3,
+        name: "Finance Operator",
+        email: "finance@example.com",
+        environment: "Finance",
+        device: "Linux · Firefox",
+        time: "2026-10-14T10:15:00",
+        risk: "high",
+        status: "BLOCKED"
+    },
+    {
+        id: 4,
+        name: "Banking Customer",
+        email: "customer@example.com",
+        environment: "Banking",
+        device: "Android · Chrome",
+        time: "2026-10-14T09:55:00",
+        risk: "medium",
+        status: "OTP_REQUIRED"
+    },
+    {
+        id: 5,
+        name: "Sample Nurse",
+        email: "nurse@example.com",
+        environment: "Hospital",
+        device: "Android · Chrome",
+        time: "2026-10-14T09:40:00",
+        risk: "low",
+        status: "SUCCESS"
+    },
+    {
+        id: 6,
+        name: "Corporate Admin",
+        email: "admin@example.com",
+        environment: "Corporate",
+        device: "Windows · Edge",
+        time: "2026-10-14T09:22:00",
+        risk: "high",
+        status: "BLOCKED"
+    },
+    {
+        id: 7,
+        name: "Finance Analyst",
+        email: "analyst@example.com",
+        environment: "Finance",
+        device: "Mac · Safari",
+        time: "2026-10-14T09:10:00",
+        risk: "low",
+        status: "SUCCESS"
+    },
+    {
+        id: 8,
+        name: "Banking Customer 2",
+        email: "customer2@example.com",
+        environment: "Banking",
+        device: "iPhone · Safari",
+        time: "2026-10-14T08:55:00",
+        risk: "low",
+        status: "SUCCESS"
+    }
+];
+
+const pageDetails = {
+    overview: {
+        title: "Security Overview",
+        description: "Monitor adaptive authentication and security risks."
+    },
+    hospital: {
+        title: "Hospital Security",
+        description: "Monitor staff authentication and sensitive clinical-system access."
+    },
+    corporate: {
+        title: "Corporate Security",
+        description: "Monitor employees, devices, and enterprise system access."
+    },
+    finance: {
+        title: "Finance Security",
+        description: "Monitor accounting-system access and sensitive operations."
+    },
+    banking: {
+        title: "Banking Security",
+        description: "Monitor customer authentication and suspicious access patterns."
+    },
+    activity: {
+        title: "Login Activity & Audit Logs",
+        description: "Search and review sample authentication events."
+    },
+    settings: {
+        title: "Security Settings",
+        description: "Review demonstration authentication and monitoring preferences."
+    }
+};
+
+/* =========================================================
+   GENERAL HELPERS
+========================================================= */
+
+const $ = id => document.getElementById(id);
+
+let toastTimeout;
+let logoutInProgress = false;
+let refreshInProgress = false;
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function showToast(message) {
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toastTimeout);
+
+    toastTimeout = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3500);
+}
+
+function setLoader(status, detail, progress) {
+    $("loaderStatus").textContent = status;
+    $("loaderDetail").textContent = detail;
+    $("loaderProgress").style.width = `${progress}%`;
+}
+
+function hidePreloader() {
+    $("loaderProgress").style.width = "100%";
+
+    setTimeout(() => {
+        $("preloader").classList.add("hidden");
+    }, 180);
+}
+
+function showPreloader(status, detail) {
+    $("preloader").classList.remove("hidden");
+    setLoader(status, detail, 45);
+}
+
+function formatTime(value) {
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return escapeHTML(value);
+    }
+
+    return date.toLocaleString(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function riskBadge(risk) {
+    const allowed = ["low", "medium", "high"];
+    const safeRisk = allowed.includes(risk) ? risk : "medium";
+
+    return `<span class="badge ${safeRisk}">${safeRisk.toUpperCase()}</span>`;
+}
+
+function statusBadge(status) {
+    const labels = {
+        SUCCESS: ["Success", "success"],
+        OTP_REQUIRED: ["OTP Required", "pending"],
+        BLOCKED: ["Blocked", "blocked"],
+        FAILED: ["Failed", "blocked"]
+    };
+
+    const result = labels[status] || ["Unknown", "pending"];
+
+    return `<span class="badge ${result[1]}">${result[0]}</span>`;
+}
+
+/* =========================================================
+   NAVIGATION BETWEEN SCENARIO DASHBOARDS
+========================================================= */
+
+function navigateTo(pageName) {
+    if (!pageDetails[pageName]) return;
+
+    showPreloader("Opening dashboard...", pageDetails[pageName].title);
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    const page = $(`page-${pageName}`);
+
+    if (page) {
+        page.classList.add("active");
+    }
+
+    document.querySelectorAll(".nav-link[data-page]").forEach(link => {
+        link.classList.toggle(
+            "active",
+            link.dataset.page === pageName
+        );
+    });
+
+    $("pageTitle").textContent = pageDetails[pageName].title;
+    $("pageDescription").textContent = pageDetails[pageName].description;
+
+    closeSidebar();
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    setTimeout(hidePreloader, 250);
+}
+
+document.querySelectorAll(".nav-link[data-page]").forEach(link => {
+    link.addEventListener("click", () => {
+        navigateTo(link.dataset.page);
+    });
+});
+
+document.querySelectorAll("[data-go]").forEach(button => {
+    button.addEventListener("click", () => {
+        navigateTo(button.dataset.go);
+    });
+});
+
+/* =========================================================
+   CHART RENDERING
+========================================================= */
+
+function renderChart() {
+    const chart = $("chart");
+    const labels = $("chartLabels");
+
+    const max = Math.max(
+        ...weeklyActivity.map(day =>
+            Math.max(day.success, day.failed)
+        )
+    );
+
+    chart.innerHTML = weeklyActivity.map(day => `
+        <div class="chart-group">
+            <div class="bar success"
+                 style="height:${day.success / max * 100}%"
+                 title="${day.success} successful logins"></div>
+            <div class="bar failed"
+                 style="height:${day.failed / max * 100}%"
+                 title="${day.failed} failed logins"></div>
+        </div>
+    `).join("");
+
+    labels.innerHTML = weeklyActivity.map(day =>
+        `<span>${escapeHTML(day.day)}</span>`
+    ).join("");
+}
+
+/* =========================================================
+   ACTIVITY TABLES, SEARCH AND FILTERING
+========================================================= */
+
+function renderOverviewEvents() {
+    $("overviewEvents").innerHTML = events.slice(0, 5).map(event => `
+        <tr>
+            <td>${escapeHTML(event.name)}</td>
+            <td>${escapeHTML(event.environment)}</td>
+            <td>${riskBadge(event.risk)}</td>
+            <td>${statusBadge(event.status)}</td>
+        </tr>
+    `).join("");
+}
+
+function renderTable() {
+    const tbody = $("activityTable");
+    const search = $("searchInput").value.trim().toLowerCase();
+    const riskFilter = $("riskFilter").value;
+
+    const filtered = events.filter(event => {
+        const searchable = [
+            event.name,
+            event.email,
+            event.environment,
+            event.device,
+            event.status
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(search) &&
+            (riskFilter === "all" || event.risk === riskFilter);
+    });
+
+    $("emptyState").style.display = filtered.length ? "none" : "block";
+
+    tbody.innerHTML = filtered.map(event => `
+        <tr>
+            <td>
+                <strong>${escapeHTML(event.name)}</strong><br>
+                <small>${escapeHTML(event.email)}</small>
+            </td>
+            <td>${escapeHTML(event.environment)}</td>
+            <td>${escapeHTML(event.device)}</td>
+            <td>${formatTime(event.time)}</td>
+            <td>${riskBadge(event.risk)}</td>
+            <td>${statusBadge(event.status)}</td>
+            <td>
+                <button class="action-btn" data-event-id="${event.id}">
+                    View details
+                </button>
+            </td>
+        </tr>
+    `).join("");
+}
+
+$("searchInput").addEventListener("input", renderTable);
+$("riskFilter").addEventListener("change", renderTable);
+
+$("activityTable").addEventListener("click", event => {
+    const button = event.target.closest("[data-event-id]");
+    if (!button) return;
+
+    const record = events.find(item =>
+        item.id === Number(button.dataset.eventId)
+    );
+
+    if (!record) return;
+
+    showToast(
+        `Environment: ${record.environment} | ` +
+        `Risk: ${record.risk.toUpperCase()} | ` +
+        `Status: ${record.status} | ` +
+        `Device: ${record.device}`
+    );
+});
+
+/* =========================================================
+   CSV EXPORT
+========================================================= */
+
+$("exportBtn").addEventListener("click", () => {
+    const search = $("searchInput").value.trim().toLowerCase();
+    const riskFilter = $("riskFilter").value;
+
+    const filtered = events.filter(event => {
+        const searchable = [
+            event.name,
+            event.email,
+            event.environment,
+            event.device,
+            event.status
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(search) &&
+            (riskFilter === "all" || event.risk === riskFilter);
+    });
+
+    const headers = [
+        "Name", "Email", "Environment", "Device", "Time", "Risk", "Status"
+    ];
+
+    const rows = filtered.map(event => [
+        event.name,
+        event.email,
+        event.environment,
+        event.device,
+        event.time,
+        event.risk,
+        event.status
+    ]);
+
+    const csv = [headers, ...rows].map(row =>
+        row.map(value =>
+            `"${String(value).replace(/"/g, '""')}"`
+        ).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+
+    anchor.href = url;
+    anchor.download = "amfa-authentication-events.csv";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+
+    URL.revokeObjectURL(url);
+    showToast("Filtered sample events exported to CSV.");
+});
+
+/* =========================================================
+   DEMONSTRATION SECURITY SETTINGS
+========================================================= */
+
+$("saveSettingsBtn").addEventListener("click", () => {
+    const settings = {
+        mfa: $("mfaToggle").checked,
+        behaviouralMonitoring: $("behaviourToggle").checked,
+        highRiskRestrictions: $("blockToggle").checked
+    };
+
+    // These preferences are not enforced by the backend.
+    console.log("Demonstration settings:", settings);
+
+    showToast(
+        "Demo preferences recorded in this page. " +
+        "Backend integration is needed to enforce security policies."
+    );
+});
+
+/* =========================================================
+   REFRESH
+========================================================= */
+
+$("refreshBtn").addEventListener("click", () => {
+    if (refreshInProgress) return;
+
+    refreshInProgress = true;
+
+    showPreloader(
+        "Refreshing dashboard...",
+        "Updating the sample interface"
+    );
+
+    setTimeout(() => {
+        renderChart();
+        renderOverviewEvents();
+        renderTable();
+
+        hidePreloader();
+        refreshInProgress = false;
+
+        showToast(
+            "Dashboard refreshed. Data is still illustrative sample data."
+        );
+    }, 450);
+});
+
+/* =========================================================
+   MOBILE NAVIGATION
+========================================================= */
+
+const sidebar = $("sidebar");
+const overlay = $("overlay");
+
+function closeSidebar() {
+    sidebar.classList.remove("open");
+    overlay.classList.remove("show");
+}
+
+$("menuBtn").addEventListener("click", () => {
+    sidebar.classList.toggle("open");
+    overlay.classList.toggle("show");
+});
+
+overlay.addEventListener("click", closeSidebar);
+
+/* =========================================================
+   FUNCTIONAL FLASK LOGOUT
+========================================================= */
+
+$("logoutBtn").addEventListener("click", async () => {
+    if (logoutInProgress) return;
+
+    const confirmed = window.confirm(
+        "Are you sure you want to log out of AMFA Shield?"
+    );
+
+    if (!confirmed) return;
+
+    logoutInProgress = true;
+
+    const button = $("logoutBtn");
+    button.disabled = true;
+
+    showPreloader("Logging out...", "Ending your authenticated session");
+
+    try {
+        /*
+         * Compatible with a Flask GET /logout route that calls
+         * session.clear() and redirects to the login page.
+         *
+         * This request must reach the same Flask application
+         * that established the authenticated session.
+         */
+        const response = await fetch("/logout", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store",
+            redirect: "follow",
+            headers: {
+                "Accept": "text/html, application/json"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`Logout request failed: ${response.status}`);
+        }
+
+        /*
+         * Clear only client-side data belonging to this demo.
+         * Do not clear all localStorage because it may contain
+         * unrelated data from other applications on the same origin.
+         */
+        sessionStorage.removeItem("amfa_temp_data");
+
+        /*
+         * Reload the Flask login page. The backend must clear
+         * its session in /logout.
+         */
+        window.location.replace("/");
+
+    } catch (error) {
+        console.error("Logout failed:", error);
+
+        hidePreloader();
+        button.disabled = false;
+        logoutInProgress = false;
+
+        showToast(
+            "Unable to confirm logout. Check that the Flask server " +
+            "is running and that /logout is available."
+        );
+    }
+});
+
+/* =========================================================
+   INITIALIZE DASHBOARD
+========================================================= */
+
+function initializeDashboard() {
+    try {
+        setLoader("Preparing dashboards...", "Loading sample events", 35);
+
+        renderChart();
+        renderOverviewEvents();
+        renderTable();
+
+        setLoader("Almost ready...", "Preparing your workspace", 80);
+
+        /*
+         * Flask can pass the logged-in email or username through
+         * a template variable. If it does not, use a generic label.
+         *
+         * The value is deliberately generic to keep this file usable
+         * as a standalone interface too.
+         */
+        const currentUser = "Authenticated user";
+
+        $("sidebarUser").textContent = currentUser;
+        $("avatar").textContent = "U";
+
+        setLoader("Dashboard ready", "Welcome to AMFA Shield", 100);
+
+        setTimeout(hidePreloader, 300);
+
+    } catch (error) {
+        console.error("Dashboard initialization failed:", error);
+
+        setLoader(
+            "Dashboard loaded with a warning",
+            "Some demonstration components could not be initialized",
+            100
+        );
+
+        setTimeout(hidePreloader, 900);
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeDashboard);
+} else {
+    initializeDashboard();
+}
+</script>
+
+</body>
+</html>

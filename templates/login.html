@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adaptive Login</title>
+
+    <style>
+        /* General Styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body.loading { overflow: hidden; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b, #020617);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #f8fafc;
+        }
+
+        /* Login Card */
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(30, 41, 59, 0.95);
+            padding: 40px 30px;
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Heading */
+        h2 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        /* Input Fields */
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+        }
+
+        /* Buttons */
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+
+        /* Sign-up Navigation */
+.signup-link {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+.signup-link a {
+    color: #38bdf8;
+    font-weight: 600;
+    text-decoration: none;
+    margin-left: 4px;
+    transition: color 0.3s;
+}
+
+.signup-link a:hover {
+    color: #7dd3fc;
+    text-decoration: underline;
+}
+
+        /* OTP Section */
+        #otpBox {
+            margin-top: 25px;
+            padding: 20px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+        }
+
+        #otpBox h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+            color: #38bdf8;
+        }
+
+        #otpBox p {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 15px;
+        }
+
+        #otpBox input {
+            margin-bottom: 15px;
+            letter-spacing: 3px;
+            text-align: center;
+        }
+
+        /* Security Badge */
+        .security-badge {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .security-badge span {
+            color: #22c55e;
+            margin-right: 5px;
+        }
+
+        #pre-load{
+     opacity:1;
+     visibility:visible;
+     pointer-events:auto;
+     transition:opacity .4s ease, visibility .4s ease;
+     background:#000;
+     position:fixed;
+     inset:0;
+     display:flex;
+     align-items:center;
+     justify-content:center;
+     z-index:999999;
+}
+
+#pre-load.hidden{
+     opacity:0;
+     visibility:hidden;
+     pointer-events:none;
+}
+ #pre-load .loader-inner{
+     --loader-background:linear-gradient(0deg,rgba(50,50,50,.2) 0%,rgba(100,100,100,.2) 100%);
+     position:relative;
+     height:250px;
+     aspect-ratio:1;
+     display:flex;
+     align-items:center;
+     justify-content:center 
+}
+ #pre-load .loader-inner .loader-logo{
+     position:absolute;
+     top:50%;
+     left:50%;
+     transform:translate(-50%,-50%);
+     width:60px;
+     height:60px;
+     display:flex;
+     align-items:center;
+     justify-content:center;
+     animation:color-change 2s infinite ease-in-out;
+     z-index:999 
+}
+ #pre-load .loader-inner .loader-logo svg{
+    width:100%;
+    height:100%
+}
+ #pre-load .loader-inner .box{
+     position:absolute;
+     background:var(--loader-background);
+     border-radius:50%;
+     border-top:1px solid rgb(100,100,100);
+     box-shadow:rgba(0,0,0,.3) 0 10px 10px 0;
+     backdrop-filter:blur(5px);
+     animation:ripple 2s infinite ease-in-out 
+}
+ #pre-load .loader-inner .box:nth-child(1){
+    width:25%;
+    aspect-ratio:1/1;
+    z-index:99
+}
+ #pre-load .loader-inner .box:nth-child(2){
+    inset:30%;
+    z-index:98;
+    border-color:rgba(100,100,100,.8);
+    animation-delay:.2s
+}
+ #pre-load .loader-inner .box:nth-child(3){
+    inset:20%;
+    z-index:97;
+    border-color:rgba(100,100,100,.6);
+    animation-delay:.4s
+}
+ #pre-load .loader-inner .box:nth-child(4){
+    inset:10%;
+    z-index:96;
+    border-color:rgba(100,100,100,.4);
+    animation-delay:.6s
+}
+ #pre-load .loader-inner .box:nth-child(5){
+    inset:0;
+    z-index:95;
+    border-color:rgba(100,100,100,.2);
+    animation-delay:.8s
+}
+ @keyframes ripple{
+     0%{
+        transform:scale(1);
+        box-shadow:rgba(0,0,0,.3) 0 10px 10px 0
+    }
+     50%{
+        transform:scale(1.3);
+        box-shadow:rgba(0,0,0,.3) 0 30px 20px 0
+    }
+     100%{
+        transform:scale(1);
+        box-shadow:rgba(0,0,0,.3) 0 10px 10px 0
+    }
+}
+ @keyframes color-change{
+     0%{
+        opacity:.7
+    }
+     50%{
+        opacity:1
+    }
+     100%{
+        opacity:.7
+    }
+}
+ 
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <div id="pre-load" class="loader">
+        <div class="loader-inner">
+           <div class="loader-logo">
+             <!-- Change with your logo -->
+           <svg viewBox="0 -0.5 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M16.5 12L13 14.333V19L20 14.333V9.667L13 5V9.667L16.5 12Z" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M6.41598 9.04293C6.07132 8.81319 5.60568 8.90635 5.37593 9.25102C5.14619 9.59568 5.23935 10.0613 5.58402 10.2911L6.41598 9.04293ZM12.584 14.9571C12.9287 15.1868 13.3943 15.0936 13.6241 14.749C13.8538 14.4043 13.7606 13.9387 13.416 13.7089L12.584 14.9571ZM6.75 9.667C6.75 9.25279 6.41421 8.917 6 8.917C5.58579 8.917 5.25 9.25279 5.25 9.667H6.75ZM5.25 14.333C5.25 14.7472 5.58579 15.083 6 15.083C6.41421 15.083 6.75 14.7472 6.75 14.333H5.25ZM5.58395 9.04298C5.23932 9.27275 5.1462 9.73841 5.37598 10.083C5.60575 10.4277 6.07141 10.5208 6.41605 10.291L5.58395 9.04298ZM13.416 5.62402C13.7607 5.39425 13.8538 4.92859 13.624 4.58395C13.3942 4.23932 12.9286 4.1462 12.584 4.37598L13.416 5.62402ZM13.416 10.2911C13.7606 10.0613 13.8538 9.59568 13.6241 9.25102C13.3943 8.90635 12.9287 8.81319 12.584 9.04293L13.416 10.2911ZM5.58402 13.7089C5.23935 13.9387 5.14619 14.4043 5.37593 14.749C5.60568 15.0936 6.07132 15.1868 6.41598 14.9571L5.58402 13.7089ZM6.41605 13.709C6.07141 13.4792 5.60575 13.5723 5.37598 13.917C5.1462 14.2616 5.23932 14.7272 5.58395 14.957L6.41605 13.709ZM12.584 19.624C12.9286 19.8538 13.3942 19.7607 13.624 19.416C13.8538 19.0714 13.7607 18.6058 13.416 18.376L12.584 19.624ZM20.416 10.2911C20.7606 10.0613 20.8538 9.59568 20.6241 9.25102C20.3943 8.90635 19.9287 8.81319 19.584 9.04293L20.416 10.2911ZM16.5 12L16.084 11.3759C15.8753 11.515 15.75 11.7492 15.75 12C15.75 12.2508 15.8753 12.485 16.084 12.6241L16.5 12ZM19.584 14.9571C19.9287 15.1868 20.3943 15.0936 20.6241 14.749C20.8538 14.4043 20.7606 13.9387 20.416 13.7089L19.584 14.9571ZM5.58402 10.2911L12.584 14.9571L13.416 13.7089L6.41598 9.04293L5.58402 10.2911ZM5.25 9.667V14.333H6.75V9.667H5.25ZM6.41605 10.291L13.416 5.62402L12.584 4.37598L5.58395 9.04298L6.41605 10.291ZM12.584 9.04293L5.58402 13.7089L6.41598 14.9571L13.416 10.2911L12.584 9.04293ZM5.58395 14.957L12.584 19.624L13.416 18.376L6.41605 13.709L5.58395 14.957ZM19.584 9.04293L16.084 11.3759L16.916 12.6241L20.416 10.2911L19.584 9.04293ZM16.084 12.6241L19.584 14.9571L20.416 13.7089L16.916 11.3759L16.084 12.6241Z" fill="#ffffff"></path> </g></svg>
+     <!-- / Change with your logo -->
+         </div>
+           <div class="box"></div>
+           <div class="box"></div>
+           <div class="box"></div>
+           <div class="box"></div>
+           <div class="box"></div>
+        </div>
+     </div>
+
+    <div class="login-container" id="loginpart">
+
+        <h2>Secure Login</h2>
+        <p class="subtitle">
+            Sign in to access your secure account
+        </p>
+
+        <form id="loginForm">
+            <input
+                type="email"
+                id="email"
+                placeholder="Email Address"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Login Securely</button>
+        </form>
+        <!-- Sign-up Navigation -->
+<div class="signup-link">
+    <p>Don't have an account?
+        <a href="/signup">Create an account</a>
+    </p>
+</div>
+<br>
+<div class="signup-link">
+    <p>Forgot Password?
+        <a href="{{ url_for('forgot_password') }}">Reset account password</a>
+    </p>
+</div>
+
+        <div id="otpBox" style="display:none;">
+            <h3>Additional Verification</h3>
+            <p>
+                An unusual login pattern was detected.
+                Enter the OTP sent to your email.
+            </p>
+
+            <input
+                type="text"
+                id="otp"
+                placeholder="Enter OTP"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+            >
+
+            <button type="button" id="verifyOtpButton"onclick="verifyOtp()">
+                Verify OTP
+            </button>
+        </div>
+
+        <div class="security-badge">
+            <span>●</span> Adaptive Security Authentication Developed by Yusuf Jackson
+        </div>
+
+    </div>
+
+
+    <script src="{{ url_for('static', filename='tracker.js') }}"></script>
+    <script>
+        "use strict";
+
+        /* =========================================================
+           SENTINEL ADAPTIVE MFA LOGIN
+           One login handler + one OTP handler + one reusable preloader.
+           The Flask backend uses the server-side session for pending OTP.
+           ========================================================= */
+
+        const tracker = {
+            keyPressTimes: [],
+            mouseMoves: 0,
+            startTime: Date.now()
+        };
+
+        let loginInProgress = false;
+        let otpVerificationInProgress = false;
+
+        const preloader = document.getElementById("pre-load");
+        const loginContainer = document.getElementById("loginpart");
+        const loginForm = document.getElementById("loginForm");
+        const loginButton = loginForm
+            ? loginForm.querySelector('button[type="submit"]')
+            : null;
+
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+
+        const otpBox = document.getElementById("otpBox");
+        const otpInput = document.getElementById("otp");
+        const verifyOtpButton = document.getElementById("verifyOtpButton");
+
+        /* ---------------------------------------------------------
+           Behavior tracking
+           --------------------------------------------------------- */
+
+        document.addEventListener("keydown", () => {
+            tracker.keyPressTimes.push(Date.now());
+
+            if (tracker.keyPressTimes.length > 500) {
+                tracker.keyPressTimes.shift();
+            }
+        });
+
+        document.addEventListener("mousemove", () => {
+            tracker.mouseMoves = Math.min(tracker.mouseMoves + 1, 100000);
+        });
+
+        /* ---------------------------------------------------------
+           Preloader
+           --------------------------------------------------------- */
+
+        function setLoaderMessage(status, detail) {
+            const statusElement = document.getElementById("loaderStatus");
+            const detailElement = document.getElementById("loaderDetail");
+
+            if (statusElement) {
+                statusElement.textContent = status;
+            }
+
+            if (detailElement) {
+                detailElement.textContent = detail || "";
+            }
+        }
+
+        function showPreloader(status, detail) {
+            if (!preloader) return;
+
+            setLoaderMessage(
+                status || "Loading Sentinel...",
+                detail || "Preparing secure authentication"
+            );
+
+            preloader.classList.remove("hidden");
+            preloader.style.display = "flex";
+            preloader.style.opacity = "1";
+            preloader.style.visibility = "visible";
+            preloader.style.pointerEvents = "auto";
+
+            preloader.setAttribute("aria-busy", "true");
+            document.body.classList.add("loading");
+        }
+
+        function hidePreloader() {
+            if (!preloader) return;
+
+            preloader.style.opacity = "0";
+            preloader.style.visibility = "hidden";
+            preloader.style.pointerEvents = "none";
+            preloader.setAttribute("aria-busy", "false");
+
+            setTimeout(() => {
+                /*
+                 * Only set display:none if the preloader is still hidden.
+                 * This prevents a race when another request starts.
+                 */
+                if (
+                    preloader.style.visibility === "hidden" &&
+                    preloader.style.opacity === "0"
+                ) {
+                    preloader.style.display = "none";
+                }
+            }, 400);
+
+            document.body.classList.remove("loading");
+        }
+
+        function showProcessingPreloader(status, detail) {
+            showPreloader(status, detail);
+
+            if (loginContainer) {
+                loginContainer.style.visibility = "hidden";
+                loginContainer.style.pointerEvents = "none";
+            }
+        }
+
+        function hideProcessingPreloader() {
+            hidePreloader();
+
+            if (loginContainer) {
+                loginContainer.style.visibility = "visible";
+                loginContainer.style.pointerEvents = "auto";
+            }
+        }
+
+        /* ---------------------------------------------------------
+           Initial page loading
+           --------------------------------------------------------- */
+
+        window.addEventListener("load", () => {
+            setLoaderMessage(
+                "Loading Sentinel...",
+                "Preparing secure authentication"
+            );
+
+            setTimeout(() => {
+                hidePreloader();
+
+                if (emailInput) {
+                    emailInput.focus();
+                }
+            }, 700);
+        });
+
+        /*
+         * Safety fallback for a failed/slow load event.
+         * It will not interfere with an active login or OTP request.
+         */
+        setTimeout(() => {
+            if (
+                preloader &&
+                preloader.style.visibility !== "hidden" &&
+                !loginInProgress &&
+                !otpVerificationInProgress
+            ) {
+                hidePreloader();
+            }
+        }, 5000);
+
+        /* ---------------------------------------------------------
+           User messages
+           --------------------------------------------------------- */
+
+        function showMessage(message) {
+            /*
+             * Use alert for compatibility with the existing page.
+             * This avoids adding another visual component to the UI.
+             */
+            window.alert(message);
+        }
+
+        /* ---------------------------------------------------------
+           Behavior calculation
+           --------------------------------------------------------- */
+
+        function calculateTypingSpeed() {
+            if (tracker.keyPressTimes.length < 2) {
+                return 0;
+            }
+
+            const firstKey = tracker.keyPressTimes[0];
+            const lastKey =
+                tracker.keyPressTimes[tracker.keyPressTimes.length - 1];
+
+            const elapsed = lastKey - firstKey;
+
+            if (elapsed <= 0) {
+                return 0;
+            }
+
+            return elapsed / tracker.keyPressTimes.length;
+        }
+
+        function buildLoginPayload(email, password) {
+    return {
+        email: email,
+        password: password,
+        behaviour: window.SentinelTracker.getBehaviour()
+    };
+}
+
+        /* ---------------------------------------------------------
+           LOGIN
+           --------------------------------------------------------- */
+
+        loginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            if (loginInProgress || otpVerificationInProgress) {
+                return;
+            }
+
+            const email = emailInput.value.trim().toLowerCase();
+            const password = passwordInput.value;
+
+            if (!email || !password) {
+                showMessage("Please enter your email and password.");
+                return;
+            }
+
+            if (!emailInput.checkValidity()) {
+                showMessage("Please enter a valid email address.");
+                emailInput.focus();
+                return;
+            }
+
+            loginInProgress = true;
+
+            if (loginButton) {
+                loginButton.disabled = true;
+            }
+
+            showProcessingPreloader(
+                "Checking your credentials...",
+                "Evaluating login behaviour and security risk"
+            );
+
+            try {
+                const response = await fetch("/api/login", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify(
+                        buildLoginPayload(email, password)
+                    )
+                });
+
+                const data = await response.json();
+
+                /* -------------------------------------------------
+                   OTP REQUIRED
+                   ------------------------------------------------- */
+
+                if (data.status === "OTP_REQUIRED") {
+                    loginInProgress = false;
+
+                    if (loginButton) {
+                        loginButton.disabled = false;
+                    }
+
+                    hideProcessingPreloader();
+
+                    if (otpBox) {
+                        otpBox.style.display = "block";
+                    }
+
+                    passwordInput.value = "";
+
+                    showMessage(
+    "Additional verification is required. " +
+    "A verification code has been sent to your email.\n\n" +
+    "Risk level: " + (data.risk_level || "UNKNOWN") +
+    " (score " + (data.risk_score ?? "?") + ")\n\nWhy:\n- " +
+    ((data.reasons || []).join("\n- ") || "Unusual login pattern")
+);
+
+                    if (otpInput) {
+                        otpInput.focus();
+                    }
+
+                    return;
+                }
+
+                /* -------------------------------------------------
+                   SUCCESS
+                   ------------------------------------------------- */
+
+                if (data.status === "SUCCESS") {
+                    showPreloader(
+                        "Login successful",
+                        "Opening your secure dashboard..."
+                    );
+
+                    setTimeout(() => {
+                        window.location.href = "/dashboard";
+                    }, 700);
+
+                    return;
+                }
+
+                /* -------------------------------------------------
+                   FAILURE
+                   ------------------------------------------------- */
+
+                loginInProgress = false;
+
+                if (loginButton) {
+                    loginButton.disabled = false;
+                }
+
+                hideProcessingPreloader();
+
+                showMessage(
+                    data.message ||
+                    "Login failed. Please check your credentials."
+                );
+
+                passwordInput.value = "";
+                passwordInput.focus();
+
+            } catch (error) {
+                console.error("Login error:", error);
+
+                loginInProgress = false;
+
+                if (loginButton) {
+                    loginButton.disabled = false;
+                }
+
+                hideProcessingPreloader();
+
+                showMessage(
+                    "Unable to process your login right now. " +
+                    "Please check your connection and try again."
+                );
+            }
+        });
+
+        /* ---------------------------------------------------------
+           OTP input
+           --------------------------------------------------------- */
+
+        if (otpInput) {
+            otpInput.addEventListener("input", () => {
+                otpInput.value = otpInput.value
+                    .replace(/\D/g, "")
+                    .slice(0, 6);
+            });
+
+            otpInput.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    verifyOtp();
+                }
+            });
+        }
+
+        /* ---------------------------------------------------------
+           OTP verification
+           --------------------------------------------------------- */
+
+        if (verifyOtpButton) {
+            verifyOtpButton.addEventListener("click", verifyOtp);
+        }
+
+        async function verifyOtp() {
+            if (
+                otpVerificationInProgress ||
+                loginInProgress
+            ) {
+                return;
+            }
+
+            const otp = otpInput.value.trim();
+
+            if (!/^\d{6}$/.test(otp)) {
+                showMessage("Please enter the six-digit OTP.");
+                otpInput.focus();
+                return;
+            }
+
+            otpVerificationInProgress = true;
+            verifyOtpButton.disabled = true;
+
+            showProcessingPreloader(
+                "Verifying OTP...",
+                "Confirming your additional security verification"
+            );
+
+            try {
+                /*
+                 * No temporary token is sent here.
+                 * Flask keeps pending_user_id in the server session.
+                 */
+                const response = await fetch("/api/verify-otp", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({
+                        otp: otp
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.status === "SUCCESS") {
+                    showPreloader(
+                        "Verification successful",
+                        "Opening your secure dashboard..."
+                    );
+
+                    setTimeout(() => {
+                        window.location.href = "/dashboard";
+                    }, 700);
+
+                    return;
+                }
+
+                otpVerificationInProgress = false;
+                verifyOtpButton.disabled = false;
+
+                hideProcessingPreloader();
+
+                showMessage(
+                    data.message ||
+                    "Incorrect or expired OTP."
+                );
+
+                otpInput.value = "";
+                otpInput.focus();
+
+            } catch (error) {
+                console.error(
+                    "OTP verification error:",
+                    error
+                );
+
+                otpVerificationInProgress = false;
+                verifyOtpButton.disabled = false;
+
+                hideProcessingPreloader();
+
+                showMessage(
+                    "Unable to verify the OTP. Please try again."
+                );
+            }
+        }
+
+        /* ---------------------------------------------------------
+           Browser back-forward cache
+           --------------------------------------------------------- */
+
+        window.addEventListener("pageshow", (event) => {
+            if (event.persisted) {
+                loginInProgress = false;
+                otpVerificationInProgress = false;
+
+                if (loginButton) {
+                    loginButton.disabled = false;
+                }
+
+                if (verifyOtpButton) {
+                    verifyOtpButton.disabled = false;
+                }
+
+                hideProcessingPreloader();
+            }
+        });
+    </script>
+
+</body>
+</html>

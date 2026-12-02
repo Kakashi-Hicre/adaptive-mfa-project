@@ -1,0 +1,23 @@
+# Secrets and local environment
+.env
+.venv/
+venv/
+env/
+
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# IDE and tool folders
+.vscode/
+.qodo/
+
+# Local database and stray files
+sentinel.db
+*.db
+*.sqlite
+*.sqlite3

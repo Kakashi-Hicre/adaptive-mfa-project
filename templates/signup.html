@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account | Sentinel</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b, #020617);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #f8fafc;
+    }
+
+    .signup-container {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(30, 41, 59, 0.95);
+      padding: 40px 30px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      display: none; /* hidden until preloader finishes */
+    }
+
+    h2 { text-align: center; font-size: 28px; margin-bottom: 10px; }
+
+    .subtitle {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 14px;
+      margin-bottom: 30px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input::placeholder { color: #94a3b8; }
+
+    input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { opacity: 0.9; }
+
+    #message {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 14px;
+      color: #38bdf8;
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .login-link a {
+      color: #38bdf8;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .login-link a:hover { text-decoration: underline; }
+
+    @media (max-width: 480px) {
+      .signup-container { padding: 30px 20px; }
+      h2 { font-size: 24px; }
+    }
+
+    /* Preloader */
+    #preloader {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Preloader -->
+  <div id="preloader">Loading 0%</div>
+
+  <div class="signup-container" id="signupContainer">
+    <h2>Create Account</h2>
+    <p class="subtitle">Register to access your secure Sentinel account</p>
+
+    <form id="signupForm">
+      <input type="email" id="email" placeholder="Email Address" autocomplete="email" required />
+      <input type="password" id="password" placeholder="Create Password (minimum 12 characters)" minlength="12" autocomplete="new-password" required />
+      <button type="submit">Create Account</button>
+    </form>
+
+    <p id="message" role="status"></p>
+
+    <div class="login-link">
+      Already have an account? <a href="/">Sign in</a>
+    </div>
+  </div>
+
+  <script>
+    // Page load preloader
+    let progress = 0;
+    const preloader = document.getElementById("preloader");
+    const signupContainer = document.getElementById("signupContainer");
+
+    const interval = setInterval(() => {
+      progress += 10;
+      preloader.textContent = `Loading ${progress}%`;
+
+      if (progress >= 100) {
+        clearInterval(interval);
+        preloader.style.display = "none";
+        signupContainer.style.display = "block";
+      }
+    }, 150);
+
+    // Signup form submission
+    document.getElementById("signupForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("message");
+
+      message.textContent = "Creating your account...";
+
+      try {
+        const response = await fetch("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          message.style.color = "#22c55e";
+          message.textContent = "Account created successfully! Redirecting to sign-in...";
+          document.getElementById("signupForm").reset();
+
+          setTimeout(() => {
+            window.location.href = "/";
+          }, 2000);
+        } else {
+          message.style.color = "#f87171";
+          message.textContent = result.message || "Account creation failed.";
+        }
+      } catch (error) {
+        message.style.color = "#f87171";
+        message.textContent = "Unable to connect to the server. Please try again.";
+      }
+    });
+  </script>
+
+</body>
+</html>
