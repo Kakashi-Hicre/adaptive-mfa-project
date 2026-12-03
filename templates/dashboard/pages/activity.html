@@ -1,0 +1,43 @@
+        <!-- ===================================================
+             PAGE 6: LOGIN ACTIVITY
+        ==================================================== -->
+        <section class="page" id="page-activity">
+            <div class="card table-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Authentication Audit Log</h2>
+                        <p>Search, filter, inspect, and export the sample records.</p>
+                    </div>
+                    <div class="table-controls">
+                        <input type="search" id="searchInput"
+                               placeholder="Search user, device or environment"
+                               aria-label="Search events">
+                        <select id="riskFilter" aria-label="Filter by risk">
+                            <option value="all">All risk levels</option>
+                            <option value="low">Low risk</option>
+                            <option value="medium">Medium risk</option>
+                            <option value="high">High risk</option>
+                        </select>
+                        <button class="btn" id="exportBtn">Export CSV</button>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Environment</th>
+                                <th>Device</th>
+                                <th>Time</th>
+                                <th>Risk</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activityTable"></tbody>
+                    </table>
+                </div>
+                <p class="empty-state" id="emptyState">No matching events found.</p>
+            </div>
+        </section>

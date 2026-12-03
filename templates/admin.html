@@ -1,0 +1,175 @@
+{% extends "layouts/app_shell.html" %}
+
+{# Live page: system-wide analytics and the attack simulator.
+   Data comes from /api/admin/* (see static/sentinel/js/admin.js). #}
+
+{% block title %}Security Analytics | Sentinel{% endblock %}
+
+{% block head_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='sentinel/css/sentinel.css') }}">
+{% endblock %}
+
+{% block page_title %}Security Analytics{% endblock %}
+{% block page_description %}Live view of what Sentinel is seeing and deciding across all accounts.{% endblock %}
+
+{% block top_actions %}
+<span class="live-pill" id="livePill" data-state="connecting" role="status" aria-live="polite">
+    <i class="live-dot"></i><span id="updated">Connecting…</span>
+</span>
+<button class="btn" id="refreshBtn" type="button">
+    ↻ <span class="refresh-text">Refresh</span>
+</button>
+{% endblock %}
+
+{% block content %}
+
+<div class="stats-grid">
+    <div class="card">
+        <div class="stat-top">
+            <span class="stat-label">Sign-in attempts (24h)</span>
+            <div class="stat-icon blue">⇄</div>
+        </div>
+        <div class="stat-value" id="tAtt">–</div>
+        <div class="stat-note">Scored logins across all users</div>
+    </div>
+
+    <div class="card">
+        <div class="stat-top">
+            <span class="stat-label">Challenged with OTP</span>
+            <div class="stat-icon orange">⌑</div>
+        </div>
+        <div class="stat-value" id="tCh">–</div>
+        <div class="stat-note">Risk score of 30 or more</div>
+    </div>
+
+    <div class="card">
+        <div class="stat-top">
+            <span class="stat-label">High risk</span>
+            <div class="stat-icon red">⚠</div>
+        </div>
+        <div class="stat-value" id="tHi">–</div>
+        <div class="stat-note">Risk score of 60 or more</div>
+    </div>
+
+    <div class="card">
+        <div class="stat-top">
+            <span class="stat-label">Failed attempts / lockouts</span>
+            <div class="stat-icon purple">⊘</div>
+        </div>
+        <div class="stat-value"><span id="tFail">–</span> / <span id="tLock">–</span></div>
+        <div class="stat-note">Wrong passwords or OTPs / accounts locked</div>
+    </div>
+</div>
+
+<div class="card table-card">
+    <div class="card-header">
+        <div>
+            <h2>Risk of the latest sign-ins</h2>
+            <p>Each bar is one scored sign-in across all users. Hover a bar for details.</p>
+        </div>
+        <div class="legend">
+            <span><i class="dot low"></i>Low</span>
+            <span><i class="dot medium"></i>Medium</span>
+            <span><i class="dot high"></i>High</span>
+        </div>
+    </div>
+
+    <div class="risk-chart" id="riskChart">
+        <div class="rc-line" style="bottom:30%"><span>30 · OTP challenge</span></div>
+        <div class="rc-line rc-high" style="bottom:60%"><span>60 · High risk</span></div>
+        <div class="rc-plot" id="rcPlot"></div>
+    </div>
+    <div class="rc-axis" id="rcAxis"><span id="rcFrom"></span><span id="rcTo"></span></div>
+    <p class="empty-state" id="chartEmpty">No sign-ins yet.</p>
+</div>
+
+<div class="content-grid">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Attack simulator</h2>
+                <p>
+                    Scores a made-up login against <strong>your</strong> learned
+                    profile. Nothing is saved and no email is sent.
+                </p>
+            </div>
+        </div>
+
+        <div class="sim-group">
+            <span class="sim-label">Legitimate behaviour</span>
+            <div class="sim-btns" id="simSafe"></div>
+        </div>
+
+        <div class="sim-group">
+            <span class="sim-label">Attack scenarios</span>
+            <div class="sim-btns" id="simAttack"></div>
+        </div>
+
+        <div class="sim-result" id="simOut" aria-live="polite">
+            <p class="muted-text">Pick a scenario to see how Sentinel would score it.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Why logins were flagged</h2>
+                <p>Most common reasons in the latest flagged sign-ins</p>
+            </div>
+        </div>
+        <div id="reasons"></div>
+    </div>
+</div>
+
+<div class="card table-card">
+    <div class="card-header">
+        <div>
+            <h2>Recent flagged sign-ins</h2>
+            <p>The latest logins that scored 30 or more</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>User</th>
+                    <th>Risk</th>
+                    <th>Result</th>
+                    <th>Why</th>
+                </tr>
+            </thead>
+            <tbody id="flagged"></tbody>
+        </table>
+    </div>
+    <p class="empty-state" id="flagEmpty">Nothing flagged yet.</p>
+</div>
+
+<div class="card table-card">
+    <div class="card-header">
+        <div>
+            <h2>Users and models</h2>
+            <p>Which accounts have a personal model and each account's latest score</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Trusted logins</th>
+                    <th>Model</th>
+                    <th>Last risk</th>
+                </tr>
+            </thead>
+            <tbody id="users"></tbody>
+        </table>
+    </div>
+    <p class="empty-state" id="usersEmpty">No users yet.</p>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='sentinel/js/admin.js') }}"></script>
+{% endblock %}

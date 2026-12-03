@@ -1,0 +1,90 @@
+/* Sidebar navigation */
+
+/* Sidebar */
+
+.sidebar {
+    width: 255px;
+    flex-shrink: 0;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 200;
+    background: var(--sidebar);
+    color: white;
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.brand {
+    font-size: 23px;
+    font-weight: 800;
+    padding: 0 12px 28px;
+    letter-spacing: -.7px;
+}
+
+.brand span {
+    color: #60a5fa;
+}
+
+.nav-label {
+    color: #94a3b8;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    padding: 14px 12px 10px;
+}
+
+.nav-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 13px;
+    margin-bottom: 5px;
+    border: 0;
+    border-radius: 9px;
+    color: #cbd5e1;
+    background: transparent;
+    text-decoration: none;
+    text-align: left;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #1e40af;
+    color: white;
+}
+
+.nav-link .icon {
+    width: 23px;
+    text-align: center;
+    font-size: 17px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid #334155;
+    padding-top: 18px;
+}
+
+.sidebar-user {
+    padding: 15px 12px;
+    color: #cbd5e1;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.sidebar-user small {
+    display: block;
+    margin-top: 5px;
+    color: #94a3b8;
+}
+
+
+/* Links that are revealed by JavaScript (e.g. the admin-only Analytics link) */
+.nav-link[hidden] {
+    display: none;
+}

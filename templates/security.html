@@ -1,293 +1,154 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Security Profile | Sentinel</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+{% extends "layouts/app_shell.html" %}
 
-  body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #0f172a, #1e293b, #020617);
-    min-height: 100vh;
-    color: #f8fafc;
-    padding: 24px 16px 48px;
-  }
+{# Live page: what Sentinel has learned about the signed-in user.
+   Data comes from GET /api/security-status (see static/sentinel/js/security.js). #}
 
-  .wrap { max-width: 980px; margin: 0 auto; }
+{% block title %}Security Profile | Sentinel{% endblock %}
 
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 22px;
-  }
+{% block head_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='sentinel/css/sentinel.css') }}">
+{% endblock %}
 
-  h1 { font-size: 26px; }
-  .sub { color: #94a3b8; font-size: 14px; margin-top: 4px; }
+{% block page_title %}My Security Profile{% endblock %}
+{% block page_description %}What Sentinel has learned about how you sign in, and how each attempt was judged.{% endblock %}
 
-  nav a {
-    color: #38bdf8;
-    text-decoration: none;
-    font-weight: 600;
-    margin-left: 16px;
-    font-size: 14px;
-  }
-  nav a:hover { text-decoration: underline; }
+{% block top_actions %}
+<span class="live-pill" id="livePill" data-state="connecting" role="status" aria-live="polite">
+    <i class="live-dot"></i><span id="updated">Connecting…</span>
+</span>
+<button class="btn" id="refreshBtn" type="button">
+    ↻ <span class="refresh-text">Refresh</span>
+</button>
+{% endblock %}
 
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-    margin-bottom: 16px;
-  }
+{% block content %}
 
-  .card {
-    background: rgba(30, 41, 59, 0.95);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    border-radius: 14px;
-    padding: 20px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-  }
-
-  .card h2 {
-    font-size: 13px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #94a3b8;
-    margin-bottom: 14px;
-  }
-
-  .badge {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    border: 1px solid transparent;
-  }
-  .badge.LOW { background: #052e16; color: #4ade80; border-color: #166534; }
-  .badge.MEDIUM { background: #3b2a05; color: #fbbf24; border-color: #854d0e; }
-  .badge.HIGH { background: #3b0d0d; color: #f87171; border-color: #991b1b; }
-  .badge.info { background: #082f49; color: #38bdf8; border-color: #075985; }
-  .badge.good { background: #052e16; color: #4ade80; border-color: #166534; }
-
-  .bar {
-    height: 10px;
-    background: #0f172a;
-    border: 1px solid #334155;
-    border-radius: 999px;
-    overflow: hidden;
-    margin: 12px 0 8px;
-  }
-  .bar > div {
-    height: 100%;
-    background: linear-gradient(90deg, #0284c7, #2563eb);
-    width: 0;
-    transition: width 0.6s ease;
-  }
-
-  .big { font-size: 34px; font-weight: 700; }
-  .muted { color: #94a3b8; font-size: 13px; line-height: 1.5; }
-
-  dl { display: grid; grid-template-columns: 1fr auto; gap: 10px 14px; font-size: 14px; }
-  dt { color: #94a3b8; }
-  dd { font-weight: 600; text-align: right; }
-
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #334155; vertical-align: top; }
-  th { color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
-  td ul { margin-left: 16px; color: #cbd5e1; font-size: 13px; }
-  .empty { color: #94a3b8; padding: 16px 4px; font-size: 14px; }
-
-  .live { font-size: 12px; color: #94a3b8; margin-top: 12px; text-align: right; }
-</style>
-</head>
-<body>
-<div class="wrap">
-
-  <header>
-    <div>
-      <h1>Your Security Profile</h1>
-      <p class="sub" id="who">{{ email }}</p>
+<div class="stats-grid">
+    <div class="card">
+        <div class="stat-top">
+            <span class="stat-label">Trusted logins</span>
+            <div class="stat-icon green">✓</div>
+        </div>
+        <div class="stat-value" id="trusted">–</div>
+        <div class="stat-note">Logins Sentinel learns from</div>
     </div>
-    <nav>
-      <a href="/dashboard">Dashboard</a>
-      <a href="/logout">Log out</a>
-    </nav>
-  </header>
 
-  <div class="grid">
-    <section class="card">
-      <h2>Learning status</h2>
-      <span class="badge info" id="modelBadge">Loading...</span>
-      <div class="bar"><div id="progress"></div></div>
-      <p class="muted" id="learnText"></p>
-    </section>
-
-    <section class="card">
-      <h2>What Sentinel thinks is normal for you</h2>
-      <dl>
-        <dt>Usual login hour</dt><dd id="pHour">-</dd>
-        <dt>Typing rhythm</dt><dd id="pTyping">-</dd>
-        <dt>Mouse activity</dt><dd id="pMouse">-</dd>
-        <dt>Known devices</dt><dd id="pDevices">-</dd>
-      </dl>
-    </section>
-
-    <section class="card">
-      <h2>Trusted logins learned from</h2>
-      <div class="big" id="trusted">0</div>
-      <p class="muted">
-        The model rebuilds itself automatically whenever a new trusted login
-        is added, so it keeps adapting to you.
-      </p>
-      <p class="muted" style="margin-top:10px">
-        Failed attempts in the last 24 hours:
-        <strong id="failed">0</strong>
-      </p>
-    </section>
-  </div>
-
-  <section class="card">
-    <h2>Recent sign-in attempts</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>When</th>
-            <th>Risk</th>
-            <th>Result</th>
-            <th>Model</th>
-            <th>Why</th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
+    <div class="card">
+        <div class="stat-top">
+            <span class="stat-label">Your model</span>
+            <div class="stat-icon purple">◉</div>
+        </div>
+        <div class="stat-value text-value" id="modelName">–</div>
+        <div class="stat-note" id="modelNote">Loading…</div>
     </div>
-    <p class="empty" id="emptyMsg" style="display:none">No sign-in attempts recorded yet.</p>
-    <p class="live" id="updated"></p>
-  </section>
 
+    <div class="card">
+        <div class="stat-top">
+            <span class="stat-label">Failed attempts (24h)</span>
+            <div class="stat-icon orange">⚠</div>
+        </div>
+        <div class="stat-value" id="failed">–</div>
+        <div class="stat-note">Wrong passwords or OTP codes</div>
+    </div>
+
+    <div class="card">
+        <div class="stat-top">
+            <span class="stat-label">Known devices</span>
+            <div class="stat-icon blue">⌘</div>
+        </div>
+        <div class="stat-value" id="devices">–</div>
+        <div class="stat-note">Devices you have signed in from</div>
+    </div>
 </div>
 
-<script>
-"use strict";
+<div class="content-grid">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Learning status</h2>
+                <p>How well Sentinel knows you</p>
+            </div>
+            <span class="badge info" id="modelBadge">Loading…</span>
+        </div>
 
-const OUTCOME = {
-  allowed: "Allowed",
-  otp_passed: "Passed OTP",
-  otp_required: "OTP not completed"
-};
+        <div class="learn-progress">
+            <div class="risk-info">
+                <span id="learnLabel">Collecting trusted logins…</span>
+                <strong id="learnPct">0%</strong>
+            </div>
+            <div class="progress progress-lg">
+                <div class="progress-bar blue-bar" id="progress" style="width:0"></div>
+            </div>
+        </div>
 
-function el(tag, text, cls) {
-  const node = document.createElement(tag);
-  if (text !== undefined && text !== null) node.textContent = text;
-  if (cls) node.className = cls;
-  return node;
-}
+        <p class="section-note" id="learnText"></p>
 
-function fmtHour(h) {
-  return (h === null || h === undefined) ? "-" : String(h).padStart(2, "0") + ":00";
-}
+        <div class="risk-summary">
+            <h3>🛡 Always adapting</h3>
+            <p>
+                The model rebuilds itself automatically whenever a new trusted
+                login is added, so it keeps adapting to you.
+            </p>
+        </div>
+    </div>
 
-function fmtTime(utc) {
-  const d = new Date(String(utc).replace(" ", "T") + "Z");
-  return isNaN(d) ? utc : d.toLocaleString();
-}
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>What Sentinel thinks is normal for you</h2>
+                <p>Your usual sign-in pattern</p>
+            </div>
+        </div>
 
-function render(data) {
-  const m = data.model;
-  const p = data.profile;
-  const need = data.min_samples;
+        <ul class="kv">
+            <li>
+                <span class="kv-label"><span class="kv-icon">◷</span>Usual login hour</span>
+                <span class="kv-value" id="pHour">–</span>
+            </li>
+            <li>
+                <span class="kv-label"><span class="kv-icon">⌨</span>Typing rhythm</span>
+                <span class="kv-value" id="pTyping">–</span>
+            </li>
+            <li>
+                <span class="kv-label"><span class="kv-icon">↗</span>Mouse activity</span>
+                <span class="kv-value" id="pMouse">–</span>
+            </li>
+            <li>
+                <span class="kv-label"><span class="kv-icon">⌘</span>Known devices</span>
+                <span class="kv-value" id="pDevices">–</span>
+            </li>
+        </ul>
+    </div>
+</div>
 
-  const badge = document.getElementById("modelBadge");
-  const text = document.getElementById("learnText");
-  const bar = document.getElementById("progress");
+<div class="card table-card">
+    <div class="card-header">
+        <div>
+            <h2>Recent sign-in attempts</h2>
+            <p>Your latest scored logins and why each one got its score</p>
+        </div>
+    </div>
 
-  if (m.model === "personal") {
-    badge.textContent = "Personal model active";
-    badge.className = "badge good";
-    bar.style.width = "100%";
-    text.textContent =
-      "Sentinel is comparing every login against your own history " +
-      "(" + m.trusted_samples + " trusted logins).";
-  } else {
-    badge.textContent = "Still learning";
-    badge.className = "badge info";
-    bar.style.width = Math.min(100, (m.trusted_samples / need) * 100) + "%";
-    text.textContent =
-      m.trusted_samples + " of " + need + " trusted logins collected. " +
-      "Until then a general model is used. " + m.needed_for_personal + " more to go.";
-  }
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Risk</th>
+                    <th>Result</th>
+                    <th>Model</th>
+                    <th>Why</th>
+                </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+        </table>
+    </div>
 
-  document.getElementById("trusted").textContent = m.trusted_samples;
-  document.getElementById("failed").textContent = data.failed_last_24h;
+    <p class="empty-state" id="emptyMsg">No sign-in attempts recorded yet.</p>
+</div>
 
-  document.getElementById("pHour").textContent = fmtHour(p.usual_hour);
-  document.getElementById("pTyping").textContent =
-    p.typing_ms === null ? "-" : Math.round(p.typing_ms) + " ms/key";
-  document.getElementById("pMouse").textContent =
-    p.mouse_per_s === null ? "-" : Math.round(p.mouse_per_s) + " moves/s";
-  document.getElementById("pDevices").textContent = p.known_devices;
+{% endblock %}
 
-  const body = document.getElementById("rows");
-  body.replaceChildren();
-
-  document.getElementById("emptyMsg").style.display =
-    data.recent.length ? "none" : "block";
-
-  data.recent.forEach((r) => {
-    const tr = document.createElement("tr");
-
-    tr.appendChild(el("td", fmtTime(r.time_utc)));
-
-    const risk = el("td");
-    risk.appendChild(el("span", r.risk_level || "?", "badge " + (r.risk_level || "")));
-    risk.appendChild(document.createTextNode(" " + (r.risk_score === null ? "" : r.risk_score)));
-    tr.appendChild(risk);
-
-    tr.appendChild(el("td", OUTCOME[r.outcome] || r.outcome));
-    tr.appendChild(el("td", r.model || "-"));
-
-    const why = el("td");
-    if (r.reasons.length) {
-      const ul = document.createElement("ul");
-      r.reasons.forEach((x) => ul.appendChild(el("li", x)));
-      why.appendChild(ul);
-    } else {
-      why.appendChild(el("span", "Matches your normal behaviour", "muted"));
-    }
-    tr.appendChild(why);
-
-    body.appendChild(tr);
-  });
-
-  document.getElementById("updated").textContent =
-    "Updated " + new Date().toLocaleTimeString() + " (refreshes every 5 seconds)";
-}
-
-async function refresh() {
-  try {
-    const response = await fetch("/api/security-status", { credentials: "same-origin" });
-
-    if (response.status === 401) {
-      window.location.href = "/";
-      return;
-    }
-
-    render(await response.json());
-  } catch (error) {
-    document.getElementById("updated").textContent = "Could not refresh. Retrying...";
-  }
-}
-
-refresh();
-setInterval(refresh, 5000);
-</script>
-</body>
-</html>
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='sentinel/js/security.js') }}"></script>
+{% endblock %}

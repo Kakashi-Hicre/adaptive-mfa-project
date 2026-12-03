@@ -1,0 +1,99 @@
+/* Responsive breakpoints (must load last) */
+
+/* Responsive */
+
+@media (max-width: 1200px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 800px) {
+    .sidebar {
+        left: -270px;
+        transition: left .25s;
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+
+    .overlay.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 150;
+        background: #0f172a88;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 20px 15px;
+        width: 100%;
+    }
+
+    .menu-btn {
+        display: inline-block;
+    }
+
+    .topbar h1 {
+        font-size: 21px;
+    }
+
+    .top-actions .refresh-text {
+        display: none;
+    }
+
+    .quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .table-controls {
+        width: 100%;
+    }
+
+    .table-controls input,
+    .table-controls select {
+        flex: 1 1 130px;
+    }
+}
+
+@media (max-width: 460px) {
+    .stats-grid,
+    .quick-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .topbar p {
+        font-size: 12px;
+    }
+
+    .top-actions {
+        gap: 6px;
+    }
+
+    .avatar {
+        width: 35px;
+        height: 35px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .stat-value {
+        font-size: 26px;
+    }
+}

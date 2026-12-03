@@ -1,0 +1,154 @@
+        <!-- ===================================================
+             PAGE 5: BANKING
+        ==================================================== -->
+        <section class="page" id="page-banking">
+            <div class="stats-grid">
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Customer Profiles</span>
+                        <div class="stat-icon blue">♙</div>
+                    </div>
+                    <div class="stat-value">8,420</div>
+                    <div class="stat-note">Illustrative customer accounts</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Authentication Sessions</span>
+                        <div class="stat-icon green">✓</div>
+                    </div>
+                    <div class="stat-value">2,186</div>
+                    <div class="stat-note">Sample sessions today</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">OTP Challenges</span>
+                        <div class="stat-icon orange">⌑</div>
+                    </div>
+                    <div class="stat-value">143</div>
+                    <div class="stat-note">Illustrative step-up verification</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Suspicious Sessions</span>
+                        <div class="stat-icon red">⚠</div>
+                    </div>
+                    <div class="stat-value">21</div>
+                    <div class="stat-note">Sample sessions for investigation</div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Customer Authentication Monitor</h2>
+                            <p>Sample banking access decisions, not actual banking data</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Channel</th>
+                                    <th>Context</th>
+                                    <th>Risk</th>
+                                    <th>Decision</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Mobile banking</td>
+                                    <td>Known device</td>
+                                    <td><span class="badge low">Low</span></td>
+                                    <td><span class="badge success">Granted</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Internet banking</td>
+                                    <td>New device</td>
+                                    <td><span class="badge medium">Medium</span></td>
+                                    <td><span class="badge pending">OTP required</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Mobile banking</td>
+                                    <td>Unusual behaviour</td>
+                                    <td><span class="badge high">High</span></td>
+                                    <td><span class="badge blocked">Review</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Customer portal</td>
+                                    <td>Normal pattern</td>
+                                    <td><span class="badge low">Low</span></td>
+                                    <td><span class="badge success">Granted</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Adaptive Authentication</h2>
+                            <p>Illustrative response to risk</p>
+                        </div>
+                    </div>
+
+                    <div class="risk-summary">
+                        <h3><span class="badge low">LOW</span> Normal access</h3>
+                        <p>Allow access after normal authentication when policy conditions are satisfied.</p>
+                    </div>
+                    <div class="risk-summary">
+                        <h3><span class="badge medium">MEDIUM</span> Extra verification</h3>
+                        <p>Request an additional factor, such as an email OTP, where appropriate.</p>
+                    </div>
+                    <div class="risk-summary">
+                        <h3><span class="badge high">HIGH</span> Elevated risk</h3>
+                        <p>Apply the configured challenge, restriction, or review policy.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Banking Security Controls</h2>
+                        <p>Sample interface settings, not connected to a real bank.</p>
+                    </div>
+                </div>
+                <div class="settings-grid">
+                    <div class="card setting-item">
+                        <div>
+                            <h3>New-device verification</h3>
+                            <p>Illustrate extra verification for unfamiliar devices.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Behavioural risk checks</h3>
+                            <p>Illustrate behavioural anomaly detection.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="card setting-item">
+                        <div>
+                            <h3>High-risk restrictions</h3>
+                            <p>Illustrate policy-driven restrictions on risky access.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>

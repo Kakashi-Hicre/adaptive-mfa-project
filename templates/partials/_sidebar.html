@@ -1,0 +1,59 @@
+{#
+  Sidebar shared by every page.
+  - "Sentinel" links are real pages with live data (shown first).
+  - "Demo dashboards" are the sample-data pages inside /dashboard. On the
+    dashboard itself they switch pages in place; on other pages they are links
+    to /dashboard#<page>.
+#}
+{%- set ep = request.endpoint -%}
+{%- set on_dashboard = (ep == 'dashboard') -%}
+{%- set demo_pages = [
+    ('overview', '▦', 'Demo Overview'),
+    ('hospital', '✚', 'Hospital Security'),
+    ('corporate', '▤', 'Corporate Security'),
+    ('finance', '◈', 'Finance Security'),
+    ('banking', '▣', 'Banking Security'),
+    ('activity', '◷', 'Login Activity'),
+    ('settings', '⚙', 'Security Settings'),
+] -%}
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">AMFA<span> Shield</span></div>
+
+    <div class="nav-label">Sentinel · live data</div>
+
+    <a class="nav-link {{ 'active' if ep == 'security_page' }}"
+       href="{{ url_for('security_page') }}">
+        <span class="icon">◉</span> My Security Profile
+    </a>
+
+    <a class="nav-link {{ 'active' if ep == 'admin_page' }}"
+       href="{{ url_for('admin_page') }}" id="adminLink" hidden>
+        <span class="icon">▥</span> Security Analytics
+    </a>
+
+    <div class="nav-label">Demo · sample data</div>
+
+    {% for key, icon, label in demo_pages %}
+        {% if on_dashboard %}
+        <button class="nav-link {{ 'active' if key == 'overview' }}" data-page="{{ key }}">
+            <span class="icon">{{ icon }}</span> {{ label }}
+        </button>
+        {% else %}
+        <a class="nav-link" href="{{ url_for('dashboard') }}#{{ key }}">
+            <span class="icon">{{ icon }}</span> {{ label }}
+        </a>
+        {% endif %}
+    {% endfor %}
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-user">
+            <strong id="sidebarUser">{{ user_email or 'Signed in' }}</strong>
+            <small>Adaptive MFA Lab</small>
+        </div>
+
+        <button class="nav-link" id="logoutBtn">
+            <span class="icon">⇥</span> Logout
+        </button>
+    </div>
+</aside>

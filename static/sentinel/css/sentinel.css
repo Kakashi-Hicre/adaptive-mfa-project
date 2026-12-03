@@ -1,0 +1,305 @@
+/*
+ * Extras for the live Sentinel pages (My Security Profile, Security Analytics).
+ * Everything else comes from the shared design system in static/shared/css.
+ */
+
+/* ---------- Live status pill (top bar) ---------- */
+
+.live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: white;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: livePulse 2s infinite;
+}
+
+.live-pill[data-state="connecting"] .live-dot,
+.live-pill[data-state="paused"] .live-dot,
+.live-pill[data-state="error"] .live-dot {
+    animation: none;
+}
+
+.live-pill[data-state="connecting"] .live-dot { background: #94a3b8; }
+.live-pill[data-state="paused"] .live-dot { background: var(--yellow); }
+.live-pill[data-state="error"] .live-dot { background: var(--red); }
+
+@keyframes livePulse {
+    0%   { box-shadow: 0 0 0 0 rgba(22, 163, 74, .45); }
+    70%  { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+}
+
+/* ---------- Small shared pieces ---------- */
+
+.blue-bar { background: var(--primary); }
+
+.progress-lg { height: 12px; }
+.progress-sm { height: 6px; width: 72px; flex-shrink: 0; }
+
+.dot.low { background: #22c55e; }
+.dot.medium { background: #f59e0b; }
+.dot.high { background: #ef4444; }
+
+.muted-text { color: var(--muted); }
+
+.stat-value.text-value {
+    font-size: 24px;
+    line-height: 1.25;
+    padding-top: 4px;
+}
+
+/* Score cell: badge + number + small meter */
+.score {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.score-num {
+    min-width: 22px;
+    font-weight: 700;
+}
+
+/* "Why" cells hold sentences, so they may wrap */
+td.why {
+    white-space: normal;
+    min-width: 240px;
+    max-width: 440px;
+}
+
+td.why ul {
+    margin-left: 16px;
+    color: #475569;
+    line-height: 1.6;
+}
+
+/* ---------- My Security Profile ---------- */
+
+.learn-progress {
+    margin-bottom: 18px;
+}
+
+.kv {
+    list-style: none;
+}
+
+.kv li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.kv li:first-child { padding-top: 0; }
+.kv li:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.kv-label {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--muted);
+}
+
+.kv-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.kv-value {
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+}
+
+/* ---------- Security Analytics ---------- */
+
+.risk-chart {
+    position: relative;
+    height: 210px;
+    border-bottom: 1px solid var(--border);
+}
+
+.rc-plot {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    padding: 0 2px;
+}
+
+.rc-bar {
+    flex: 1;
+    max-width: 26px;
+    min-height: 3px;
+    border-radius: 4px 4px 0 0;
+    background: #94a3b8;
+    transition: opacity .15s;
+}
+
+.rc-bar:hover,
+.rc-bar:focus-visible { opacity: .7; }
+
+.rc-bar.low { background: #22c55e; }
+.rc-bar.medium { background: #f59e0b; }
+.rc-bar.high { background: #ef4444; }
+
+.rc-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed #cbd5e1;
+    pointer-events: none;
+}
+
+.rc-line span {
+    position: absolute;
+    right: 0;
+    top: -17px;
+    padding: 0 4px;
+    background: white;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.rc-line.rc-high { border-top-color: #fca5a5; }
+
+.rc-axis {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 9px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* Attack simulator */
+
+.sim-group { margin-bottom: 15px; }
+
+.sim-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.sim-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.btn.attack {
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+.btn.attack:hover { background: #fef2f2; }
+
+.btn.selected {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.btn.attack.selected {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+}
+
+.btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.sim-result {
+    margin-top: 4px;
+    padding: 16px;
+    min-height: 130px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border);
+    border-radius: 10px;
+    background: #f8fafc;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.sim-result[data-level="low"] { border-left-color: #22c55e; }
+.sim-result[data-level="medium"] { border-left-color: #f59e0b; }
+.sim-result[data-level="high"] { border-left-color: #ef4444; }
+
+.sim-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.sim-head strong { font-size: 14px; }
+
+.sim-score {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+}
+
+.sim-score-num {
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.sim-outcome { font-weight: 600; }
+
+.sim-meta {
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.sim-result ul {
+    margin-left: 18px;
+    color: #475569;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 800px) {
+    .rc-bar { max-width: none; }
+}
+
+@media (max-width: 560px) {
+    .live-pill #updated { display: none; }
+    .live-pill { padding: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .live-dot { animation: none; }
+}
+.info-bar { background: #94a3b8; }

@@ -1,0 +1,67 @@
+{#
+  Shared application shell: sidebar + top bar. Every page extends this, so the
+  dashboard, Security Profile and Security Analytics pages look like one app.
+
+  Blocks a page can fill:
+    title, head_css, preloader, page_title, page_description, top_actions,
+    content, scripts
+#}
+{%- set user_email = email if (email is defined and email) else (user.email if (user is defined and user) else '') -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<title>{% block title %}AMFA Shield{% endblock %}</title>
+
+<!-- Shared design system. Load order matters (responsive.css must stay last). -->
+{% for sheet in ['base', 'sidebar', 'layout', 'cards', 'dataviz', 'tables', 'settings', 'overlays', 'responsive'] %}
+<link rel="stylesheet" href="{{ url_for('static', filename='shared/css/' ~ sheet ~ '.css') }}">
+{% endfor %}
+{% block head_css %}{% endblock %}
+</head>
+
+<body>
+
+{% block preloader %}{% endblock %}
+
+<div class="app">
+
+    {% include "partials/_sidebar.html" %}
+
+    <div class="overlay" id="overlay"></div>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="heading">
+                <button class="menu-btn" id="menuBtn"
+                        aria-label="Open navigation">☰</button>
+
+                <div>
+                    <h1 id="pageTitle">{% block page_title %}{% endblock %}</h1>
+                    <p id="pageDescription">{% block page_description %}{% endblock %}</p>
+                </div>
+            </div>
+
+            <div class="top-actions">
+                {% block top_actions %}{% endblock %}
+                <div class="avatar" id="avatar" title="{{ user_email or 'Signed in' }}">{{ (user_email[:1] or 'U')|upper }}</div>
+            </div>
+        </header>
+
+        {% block content %}{% endblock %}
+
+        <footer class="footer">
+            AMFA Shield · Adaptive Authentication &amp; Security Monitoring
+        </footer>
+    </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

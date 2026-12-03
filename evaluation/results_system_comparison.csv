@@ -1,0 +1,3 @@
+system,wrongly_challenged_plain,wrongly_challenged_context,wrongly_challenged_all,caught_stolen,caught_bot,caught_insider,caught_mimic,caught_night,caught_all,overall_precision,overall_recall,overall_f1,overall_fpr,n_legit,n_attacks
+Original design,0.15056179775280898,0.6090909090909091,0.201,1.0,1.0,0.46,1.0,0.44,0.78,0.7951070336391437,0.78,0.7874810701665825,0.201,1000,1000
+Sentinel,0.035955056179775284,0.34545454545454546,0.07,1.0,1.0,0.655,1.0,0.585,0.848,0.9237472766884531,0.848,0.8842544316996872,0.07,1000,1000

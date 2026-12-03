@@ -1,5 +1,5 @@
 Flask
-pandas
 scikit-learn
-bcrypt
+numpy
 python-dotenv
+matplotlib

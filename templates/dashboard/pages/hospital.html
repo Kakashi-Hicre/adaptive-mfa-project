@@ -1,0 +1,154 @@
+        <!-- ===================================================
+             PAGE 2: HOSPITAL
+        ==================================================== -->
+        <section class="page" id="page-hospital">
+            <div class="stats-grid">
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Staff Accounts</span>
+                        <div class="stat-icon blue">♙</div>
+                    </div>
+                    <div class="stat-value">248</div>
+                    <div class="stat-note">Illustrative registered staff</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Patient Record Sessions</span>
+                        <div class="stat-icon green">✚</div>
+                    </div>
+                    <div class="stat-value">96</div>
+                    <div class="stat-note">Sample access sessions today</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">Sensitive Access Alerts</span>
+                        <div class="stat-icon orange">⚠</div>
+                    </div>
+                    <div class="stat-value">7</div>
+                    <div class="stat-note">Illustrative alerts for review</div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-top">
+                        <span class="stat-label">High-Risk Sessions</span>
+                        <div class="stat-icon red">⊘</div>
+                    </div>
+                    <div class="stat-value">3</div>
+                    <div class="stat-note">Sample elevated-risk sessions</div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Clinical Access Monitoring</h2>
+                            <p>Example authentication events in a hospital environment</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Staff Role</th>
+                                    <th>System</th>
+                                    <th>Risk</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Clinician</td>
+                                    <td>Patient records</td>
+                                    <td><span class="badge low">Low</span></td>
+                                    <td><span class="badge success">Granted</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Nurse</td>
+                                    <td>Clinical portal</td>
+                                    <td><span class="badge medium">Medium</span></td>
+                                    <td><span class="badge pending">OTP required</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Administrator</td>
+                                    <td>Records export</td>
+                                    <td><span class="badge high">High</span></td>
+                                    <td><span class="badge blocked">Review</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Pharmacist</td>
+                                    <td>Pharmacy system</td>
+                                    <td><span class="badge low">Low</span></td>
+                                    <td><span class="badge success">Granted</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>Hospital Security Priorities</h2>
+                            <p>Illustrative controls for protecting clinical systems</p>
+                        </div>
+                    </div>
+
+                    <div class="risk-summary">
+                        <h3>Patient confidentiality</h3>
+                        <p>Monitor unusual access to sensitive records and restrict access by role.</p>
+                    </div>
+                    <div class="risk-summary">
+                        <h3>Staff authentication</h3>
+                        <p>Request additional verification for unfamiliar devices or unusual behaviour.</p>
+                    </div>
+                    <div class="risk-summary">
+                        <h3>Audit trail</h3>
+                        <p>Record authentication decisions for authorised security reviews.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Example Hospital Access Policy</h2>
+                        <p>These controls illustrate possible policy options; they are not connected to a hospital system.</p>
+                    </div>
+                </div>
+                <div class="settings-grid">
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Additional verification</h3>
+                            <p>Require another factor for elevated-risk access.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Unusual access alerts</h3>
+                            <p>Flag access patterns that need investigation.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Record access auditing</h3>
+                            <p>Illustrate audit monitoring for sensitive records.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>

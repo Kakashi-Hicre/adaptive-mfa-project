@@ -1,0 +1,116 @@
+/* Bar chart, legend and risk indicators */
+
+/* Chart */
+
+.chart {
+    height: 190px;
+    display: flex;
+    align-items: end;
+    gap: 10px;
+    padding: 12px 0 0;
+    border-bottom: 1px solid var(--border);
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 45px,
+        #e2e8f0 46px
+    );
+}
+
+.chart-group {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: 4px;
+}
+
+.bar {
+    width: 35%;
+    max-width: 25px;
+    min-height: 3px;
+    border-radius: 4px 4px 0 0;
+}
+
+.bar.success { background: #3b82f6; }
+.bar.failed { background: #f87171; }
+
+.chart-labels {
+    display: flex;
+    justify-content: space-around;
+    padding-top: 10px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.legend {
+    display: flex;
+    gap: 13px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    margin-right: 5px;
+}
+
+/* Risk indicators */
+
+.risk-item {
+    margin-bottom: 22px;
+}
+
+.risk-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+    font-size: 12px;
+}
+
+.risk-info strong {
+    font-size: 13px;
+}
+
+.progress {
+    height: 8px;
+    border-radius: 10px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width .3s;
+}
+
+.low-bar { background: #22c55e; }
+.medium-bar { background: #f59e0b; }
+.high-bar { background: #ef4444; }
+
+.risk-summary {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px;
+    margin-top: 8px;
+}
+
+.risk-summary h3 {
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.risk-summary p {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+

@@ -1,0 +1,97 @@
+/* Preloader, toast and mobile overlay */
+
+/* Preloader */
+
+.preloader {
+    position: fixed;
+    inset: 0;
+    background: #0f172a;
+    color: white;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 17px;
+    transition: opacity .25s, visibility .25s;
+}
+
+.preloader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.loader-logo {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.loader-logo span {
+    color: #60a5fa;
+}
+
+.loader-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #334155;
+    border-top-color: #60a5fa;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+
+.loader-status {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.loader-detail {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.loader-track {
+    width: min(260px, 75vw);
+    height: 5px;
+    background: #334155;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.loader-progress {
+    width: 0;
+    height: 100%;
+    background: #60a5fa;
+    transition: width .2s;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Toast and mobile overlay */
+
+.toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1200;
+    display: none;
+    max-width: min(400px, calc(100vw - 32px));
+    background: #0f172a;
+    color: white;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    box-shadow: 0 10px 30px #0002;
+}
+
+.toast.show {
+    display: block;
+}
+
+.overlay {
+    display: none;
+}
+

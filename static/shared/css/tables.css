@@ -1,0 +1,102 @@
+/* Tables, badges and empty state */
+
+/* Tables */
+
+.table-card {
+    margin-bottom: 22px;
+}
+
+.table-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.table-controls input,
+.table-controls select {
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: white;
+    font-size: 12px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    background: #f8fafc;
+    padding: 13px 14px;
+}
+
+td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.badge.low, .badge.success, .badge.active {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.badge.medium, .badge.pending {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+.badge.high, .badge.blocked, .badge.critical {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.badge.info {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.action-btn {
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.action-btn:hover {
+    text-decoration: underline;
+}
+
+.empty-state {
+    display: none;
+    padding: 25px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+}
+

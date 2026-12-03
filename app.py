@@ -31,6 +31,7 @@ from email_service import (
 from ml.risk_engine import (
     MIN_SAMPLES,
     assess_login,
+    load_history,
     model_status,
     profile_summary,
 )
@@ -398,7 +399,7 @@ def create_otp(db, user_id, reasons=None, expiry_minutes=OTP_EXPIRY_MINUTES):
 @app.route("/")
 def index():
     if session.get("user_id"):
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("security"))
 
     return render_template("login.html")
 
@@ -1078,6 +1079,244 @@ def security_status():
         "profile": profile,
         "failed_last_24h": blocked,
         "recent": recent,
+    })
+
+
+# --------------------------------------------------
+# 7c. ADMIN ANALYTICS + ATTACK SIMULATOR
+# --------------------------------------------------
+
+def admin_allowed():
+    """Any signed-in user may view /admin (demo). To restrict it, set
+    ADMIN_EMAILS=you@example.com,other@example.com in .env."""
+    if not session.get("user_id"):
+        return False
+
+    allowed = [
+        e.strip().lower()
+        for e in os.environ.get("ADMIN_EMAILS", "").split(",")
+        if e.strip()
+    ]
+    return not allowed or session.get("email", "").lower() in allowed
+
+
+REASON_GROUPS = [
+    ("New device", "device you have not used"),
+    ("New network / IP", "new network"),
+    ("Failed attempts", "failed attempt"),
+    ("Unusual login time", "login time"),
+    ("Typing differs", "typing"),
+    ("Mouse differs", "mouse"),
+    ("Long gap since last login", "long time since"),
+    ("Unusual combination", "combination"),
+    ("Unlike typical users", "typical users"),
+]
+
+SIM_ACTIONS = {
+    "ALLOW": "Logged in directly",
+    "OTP": "Email OTP required",
+    "OTP_ALERT": "OTP (5 min) + security alert email",
+}
+
+# key: (label, is_attack, function(base) -> feature overrides)
+SCENARIOS = {
+    "normal": ("Normal login", False, lambda b: {}),
+    "odd_hour": ("Your device, odd hour", False,
+                 lambda b: {"login_hour": (b["hour"] + 12) % 24}),
+    "new_device": ("Your habits, new device", False,
+                   lambda b: {"is_new_device": 1}),
+    "insider": ("Someone else on your device", True, lambda b: {
+        "login_hour": (b["hour"] + 6) % 24,
+        "typing_speed": b["typing"] * 0.45 + 20,
+        "mouse_speed": b["mouse"] * 3 + 60,
+    }),
+    "stolen": ("Stolen password", True, lambda b: {
+        "login_hour": (b["hour"] + 12) % 24,
+        "typing_speed": max(30.0, b["typing"] * 0.3),
+        "mouse_speed": b["mouse"] * 6 + 80,
+        "is_new_device": 1, "is_new_ip": 1,
+    }),
+    "bot": ("Bot / brute force", True, lambda b: {
+        "typing_speed": 0.0, "mouse_speed": 0.0,
+        "is_new_device": 1, "is_new_ip": 1, "failed_recent": 3,
+    }),
+}
+
+
+@app.route("/admin")
+def admin_page():
+    if not admin_allowed():
+        return redirect(url_for("index"))
+
+    return render_template("admin.html", email=session.get("email", ""))
+
+
+@app.route("/api/admin/scenarios")
+def admin_scenarios():
+    if not admin_allowed():
+        return jsonify({"status": "FAILED"}), 401
+
+    return jsonify({"scenarios": [
+        {"key": k, "label": v[0], "attack": v[1]} for k, v in SCENARIOS.items()
+    ]})
+
+
+@app.route("/api/admin/simulate", methods=["POST"])
+def admin_simulate():
+    """Score a hypothetical login against the signed-in user's learned profile.
+    Read-only: nothing is saved and no email is sent."""
+    if not admin_allowed():
+        return jsonify({"status": "FAILED", "message": "Not allowed."}), 401
+
+    key = (request.get_json(silent=True) or {}).get("scenario")
+
+    if key not in SCENARIOS:
+        return jsonify({"status": "FAILED", "message": "Unknown scenario."}), 400
+
+    import numpy as np
+
+    user_id = session["user_id"]
+    label, _, build = SCENARIOS[key]
+
+    with get_db() as db:
+        history = load_history(db, user_id)
+
+        if history:
+            hours = [h["login_hour"] for h in history]
+            base = {
+                "hour": max(set(hours), key=hours.count),
+                "typing": float(np.median([h["typing_speed"] for h in history])),
+                "mouse": float(np.median([h["mouse_speed"] for h in history])),
+            }
+        else:
+            base = {"hour": 10, "typing": 150.0, "mouse": 20.0}
+
+        features = {
+            "login_hour": base["hour"],
+            "typing_speed": base["typing"],
+            "mouse_speed": base["mouse"],
+            "is_new_ip": 0,
+            "is_new_device": 0,
+            "failed_recent": 0,
+            "hours_since_last": 2.0,
+        }
+        features.update(build(base))
+
+        result = assess_login(db, user_id, features)
+
+    return jsonify({
+        "label": label,
+        "risk_score": result["risk_score"],
+        "risk_level": result["risk_level"],
+        "outcome": SIM_ACTIONS[result["action"]],
+        "model_used": result["model_used"],
+        "reasons": result["reasons"],
+    })
+
+
+@app.route("/api/admin/stats")
+def admin_stats():
+    if not admin_allowed():
+        return jsonify({"status": "FAILED"}), 401
+
+    base_sql = (
+        "FROM behaviour_samples s JOIN users u ON u.id = s.user_id "
+        "WHERE (s.model_used IS NULL OR s.model_used != 'seed') "
+        "AND s.outcome != 'pending'"
+    )
+
+    def parse(raw):
+        try:
+            return json.loads(raw) if raw else []
+        except ValueError:
+            return []
+
+    with get_db() as db:
+        day = db.execute(
+            f"""SELECT COUNT(*) AS n,
+                       COALESCE(SUM(s.risk_score >= 30), 0) AS ch,
+                       COALESCE(SUM(s.risk_score >= 60), 0) AS hi
+                {base_sql} AND s.created_at >= datetime('now', '-24 hours')"""
+        ).fetchone()
+
+        events = {
+            r["event_type"]: r["n"]
+            for r in db.execute(
+                """SELECT event_type, COUNT(*) AS n FROM login_events
+                   WHERE created_at >= datetime('now', '-24 hours')
+                   GROUP BY event_type"""
+            )
+        }
+
+        timeline = [
+            {"time_utc": r["created_at"], "email": r["email"],
+             "risk_score": r["risk_score"], "risk_level": r["risk_level"]}
+            for r in reversed(db.execute(
+                f"""SELECT s.created_at, u.email, s.risk_score, s.risk_level
+                    {base_sql} ORDER BY s.id DESC LIMIT 40"""
+            ).fetchall())
+        ]
+
+        counts = {}
+        for r in db.execute(
+            f"""SELECT s.reasons {base_sql} AND s.reasons IS NOT NULL
+                ORDER BY s.id DESC LIMIT 200"""
+        ):
+            for reason in parse(r["reasons"]):
+                text = reason.lower()
+                for name, needle in REASON_GROUPS:
+                    if needle in text:
+                        counts[name] = counts.get(name, 0) + 1
+                        break
+
+        reasons = [
+            {"name": k, "count": v}
+            for k, v in sorted(counts.items(), key=lambda kv: -kv[1])
+        ]
+
+        flagged = [
+            {"time_utc": r["created_at"], "email": r["email"],
+             "risk_score": r["risk_score"], "risk_level": r["risk_level"],
+             "outcome": r["outcome"], "reasons": parse(r["reasons"])}
+            for r in db.execute(
+                f"""SELECT s.created_at, u.email, s.risk_score, s.risk_level,
+                           s.outcome, s.reasons
+                    {base_sql} AND s.risk_score >= 30
+                    ORDER BY s.id DESC LIMIT 10"""
+            )
+        ]
+
+        users = []
+        for u in db.execute("SELECT id, email FROM users ORDER BY id LIMIT 50"):
+            st = model_status(db, u["id"])
+            last = db.execute(
+                """SELECT risk_score, risk_level FROM behaviour_samples
+                   WHERE user_id = ? AND outcome != 'pending'
+                     AND (model_used IS NULL OR model_used != 'seed')
+                   ORDER BY id DESC LIMIT 1""",
+                (u["id"],),
+            ).fetchone()
+            users.append({
+                "email": u["email"],
+                "trusted_samples": st["trusted_samples"],
+                "model": st["model"],
+                "needed": st["needed_for_personal"],
+                "last_score": last["risk_score"] if last else None,
+                "last_level": last["risk_level"] if last else None,
+            })
+
+    return jsonify({
+        "totals": {
+            "attempts": day["n"],
+            "challenged": day["ch"],
+            "high": day["hi"],
+            "failed": events.get("failed_login", 0) + events.get("otp_failed", 0),
+            "lockouts": events.get("login_blocked", 0),
+        },
+        "timeline": timeline,
+        "reasons": reasons,
+        "flagged": flagged,
+        "users": users,
     })
 
 

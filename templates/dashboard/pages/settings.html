@@ -1,0 +1,70 @@
+        <!-- ===================================================
+             PAGE 7: SETTINGS
+        ==================================================== -->
+        <section class="page" id="page-settings">
+            <div class="card table-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Security Settings</h2>
+                        <p>Toggle sample interface preferences for this browser session.</p>
+                    </div>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Multi-Factor Authentication</h3>
+                            <p>Illustrate additional verification when required.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked id="mfaToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="card setting-item">
+                        <div>
+                            <h3>Behavioural Monitoring</h3>
+                            <p>Illustrate behavioural signal monitoring.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked id="behaviourToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="card setting-item">
+                        <div>
+                            <h3>High-Risk Restrictions</h3>
+                            <p>Illustrate restrictions for elevated-risk sessions.</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" checked id="blockToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="saveSettingsBtn">
+                    Save demonstration settings
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>About the AMFA Shield prototype</h2>
+                        <p>Adaptive Multi-Factor Authentication Lab</p>
+                    </div>
+                </div>
+                <p class="section-note">
+                    This interface demonstrates how a behavioural analytics
+                    and anomaly-detection system could present authentication
+                    decisions to security operators. The dashboard's scenario
+                    metrics, policy switches, and sample events are not
+                    authoritative security records. Connect the interface to
+                    protected Flask APIs before using it for actual access
+                    management.
+                </p>
+            </div>
+        </section>

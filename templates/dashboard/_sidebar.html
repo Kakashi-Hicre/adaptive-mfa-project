@@ -1,0 +1,58 @@
+    <!-- Sidebar navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">AMFA<span> Shield</span></div>
+
+        <div class="nav-label">Overview</div>
+
+        <button class="nav-link active" data-page="overview">
+            <span class="icon">▦</span> Security Overview
+        </button>
+
+        <div class="nav-label">Use-case dashboards</div>
+
+        <button class="nav-link" data-page="hospital">
+            <span class="icon">✚</span> Hospital Security
+        </button>
+
+        <button class="nav-link" data-page="corporate">
+            <span class="icon">▤</span> Corporate Security
+        </button>
+
+        <button class="nav-link" data-page="finance">
+            <span class="icon">◈</span> Finance Security
+        </button>
+
+        <button class="nav-link" data-page="banking">
+            <span class="icon">▣</span> Banking Security
+        </button>
+
+        <div class="nav-label">Management</div>
+
+        <button class="nav-link" data-page="activity">
+            <span class="icon">◷</span> Login Activity
+        </button>
+
+        <!-- Server-rendered page (templates/security.html), so a real link, not a data-page tab -->
+        <a class="nav-link" href="/security" id="securityProfileLink">
+            <span class="icon">◉</span> My Security Profile
+        </a>
+
+        <a class="nav-link" href="/admin" id="adminLink">
+            <span class="icon">⨃</span> Admin Panel
+        </a>
+
+        <button class="nav-link" data-page="settings">
+            <span class="icon">⚙</span> Security Settings
+        </button>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+                <strong id="sidebarUser">Authenticated user</strong>
+                <small>Adaptive MFA Lab</small>
+            </div>
+
+            <button class="nav-link" id="logoutBtn">
+                <span class="icon">⇥</span> Logout
+            </button>
+        </div>
+    </aside>
